@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08090b">
 <title>Início · buedaedgy.</title>
-<link rel="stylesheet" href="os.css?v=20261216-07">
+<link rel="stylesheet" href="os.css?v=20261216-08">
 <link rel="manifest" href="./app.webmanifest">
 <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
@@ -23,7 +23,7 @@
 <div class="recent"><h2>Jogados recentemente</h2><div class="empty"><svg viewBox="0 0 24 24"><path d="M8 6H16Q20 6 21 12L22 18Q21 22 16 16H8Q3 22 2 18L3 12Q4 6 8 6ZM6 11H10M8 9V13M15 12H15.2M18 10H18.2"/></svg><p>Ainda não jogaste nenhum jogo.</p></div></div>
 </section>
 <section hidden id="biblioteca"><h1>Biblioteca<span>.</span></h1><p>Ainda não há jogos disponíveis.</p></section>
-<section hidden id="conquistas"><h1>Conquistas<span>.</span></h1><p id="score"></p><div class="tabs filters" aria-label="Filtrar conquistas" role="group">
+<section hidden id="conquistas"><h1>Conquistas<span>.</span></h1><p id="score"></p><label id="milestones">Conquistas do OS <span id="fraction"></span><progress max="2" value="0"></progress></label><div class="tabs filters" aria-label="Filtrar conquistas" role="group">
 <button data-filter="all" aria-pressed="true">Todas</button>
 <button data-filter="yes" aria-pressed="false">Obtidas</button>
 <button data-filter="no" aria-pressed="false">Por obter</button>
@@ -37,7 +37,7 @@
 </aside></div>
 <dialog id="settings" aria-labelledby="prefsTitle">
  <div class="row"><h2 id="prefsTitle">Preferências</h2><button id="cancel" aria-label="Fechar">×</button></div>
-<div class="tabs"><button data-tab="profile">Perfil</button><button data-tab="account">Conta</button><button data-tab="friends">Amigos</button></div>
+<div class="tabs"><button data-tab="profile">Perfil</button><button data-tab="account">Conta</button><button data-tab="friends">Amigos <span id="pending" hidden></span></button></div>
 <div id="profile"><form>
   <p id="mode">Modo convidado · Apenas neste navegador</p>
   <label for="alias">Nome a apresentar</label>
@@ -60,7 +60,7 @@
  <div id="friends" hidden><p id="friendInfo"></p><div id="network" hidden>
  <button id="copy"></button>
  <form id="invite" class="row"><input aria-label="Código de amigo" placeholder="Código de amigo" required maxlength="16" pattern="[a-fA-F0-9]{16}" id="code"><button>Enviar</button></form>
- <button id="reloadFriends">Atualizar pedidos</button><div id="contacts"></div></div></div>
+ <button id="reloadFriends">Atualizar pedidos</button><input hidden type="search" id="searchFriend" placeholder="Pesquisar amigos e pedidos" aria-label="Pesquisar amigos e pedidos"><p hidden id="noMatch">Sem resultados.</p><div id="contacts"></div></div></div>
  <p role="status" id="feedback"></p>
 </dialog>
 <script>
@@ -109,5 +109,5 @@ function show(){
 }
 window.addEventListener('hashchange',show);show();
 </script>
-<script src="./community.js?v=2"></script>
+<script src="./community.js?v=3"></script>
 </body></html>
