@@ -4,13 +4,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08090b">
 <title>Início · buedaedgy.</title>
-<link rel="stylesheet" href="os.css?v=20261216-03">
+<link rel="stylesheet" href="os.css?v=20261216-04">
 <body>
-<header><button id="menu" aria-label="Expandir menu" aria-controls="rail" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6H21M3 12H16M3 18H21"/></svg></button><a href="#inicio">buedaedgy.</a><span class="guest"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>Convidado</span><button id="toggle" aria-controls="panel" aria-expanded="true" aria-label="Recolher painel"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4V20"/></svg></button></header>
+<header><button id="menu" aria-label="Expandir menu" aria-controls="rail" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6H21M3 12H16M3 18H21"/></svg></button><a href="#inicio">buedaedgy.</a><button class="guest" aria-haspopup="dialog" title="Preferências"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg><span id="nickname">Convidado</span>▾</button><button id="toggle" aria-controls="panel" aria-expanded="true" aria-label="Recolher painel"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4V20"/></svg></button></header><p hidden role="status" id="storageWarning">Não foi possível guardar as preferências neste navegador.</p>
 <nav id="rail" aria-label="Principal">
-<a href="#inicio"><svg viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg>Início</a>
-<a href="#biblioteca"><svg viewBox="0 0 24 24"><path d="M3 4H7V20H3ZM11 4V20M15 5L19 4 22 19 18 20Z"/></svg>Biblioteca</a>
-<a href="#conquistas"><svg viewBox="0 0 24 24"><path d="M6 3H18V9A6 6 0 0 1 6 9ZM6 5H2Q2 12 7 12M18 5H22Q22 12 17 12M12 15V21M7 21H17"/></svg>Conquistas</a>
+<a href="#inicio"><svg viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg><span>Início</span></a>
+<a href="#biblioteca"><svg viewBox="0 0 24 24"><path d="M3 4H7V20H3ZM11 4V20M15 5L19 4 22 19 18 20Z"/></svg><span>Biblioteca</span></a>
+<a href="#conquistas"><svg viewBox="0 0 24 24"><path d="M6 3H18V9A6 6 0 0 1 6 9ZM6 5H2Q2 12 7 12M18 5H22Q22 12 17 12M12 15V21M7 21H17"/></svg><span>Conquistas</span></a>
 </nav>
 <div class="layout"><main>
 <section id="inicio">
@@ -26,14 +26,58 @@
 <p>Ainda sem conquistas</p></a>
 <div class="social"><h2>Amigos</h2><p>Indisponível no modo convidado.</p></div>
 </aside></div>
+<dialog id="settings" aria-labelledby="prefsTitle">
+ <form>
+  <h2 id="prefsTitle">Preferências</h2>
+  <p>Modo convidado · Apenas neste navegador</p>
+  <label for="alias">Nome a apresentar</label>
+  <input id="alias" maxlength="24" placeholder="Convidado" autocomplete="off">
+  <label class="motion"><input type="checkbox" id="reduce"> Reduzir animações</label>
+  <div class="buttons"><button type="button" id="cancel">Cancelar</button><button>Guardar</button></div>
+ </form>
+</dialog>
 <script>
+const find = selector => document.querySelector(selector);
+function read(key){
+ try{return localStorage.getItem('buedaedgy.'+key)}catch{return null}
+}
+function save(key,value){
+ try{localStorage.setItem('buedaedgy.'+key,value)}catch{find('#storageWarning').hidden=false}
+}
+const prefs=find('#settings');
+function apply(name,reduced){
+ find('#nickname').textContent=name||'Convidado';
+ document.body.classList.toggle('reduced',reduced);
+}
+apply(read('name'),read('reduce')==='true');
+find('.guest').onclick=()=>{
+ const name=find('#nickname').textContent;
+ find('#alias').value=name==='Convidado'?'':name;
+ find('#reduce').checked=document.body.classList.contains('reduced');
+ prefs.showModal();
+};
+find('#cancel').onclick=()=>prefs.close();
+prefs.querySelector('form').onsubmit=event=>{
+ event.preventDefault();
+ const name=find('#alias').value.trim(), reduced=find('#reduce').checked;
+ apply(name,reduced);
+ save('name',name);
+ save('reduce',reduced);
+ prefs.close();
+};
 for(const [id,cls,label] of [['menu','expanded','menu'],['toggle','collapsed','painel']]){
  const button=document.getElementById(id);
- button.onclick=()=>{
-  document.body.classList.toggle(cls);
-  const expanded=button.getAttribute('aria-expanded')!=='true';
+ function setPanel(active){
+  document.body.classList.toggle(cls,active);
+  const expanded=id==='menu'?active:!active;
   button.setAttribute('aria-expanded',String(expanded));
   button.setAttribute('aria-label',(expanded?'Recolher ':'Expandir ')+label);
+ }
+ setPanel(read(id)==='true');
+ button.onclick=()=>{
+  const active=!document.body.classList.contains(cls);
+  setPanel(active);
+  save(id,active);
  };
 }
 const links=[...document.querySelectorAll('nav a')];

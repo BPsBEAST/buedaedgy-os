@@ -89,3 +89,27 @@ aside p,.empty p{font-size:13px}
 }
 @media(max-width:370px){aside,.collapsed.home aside{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.action,.summary{transition:none}.action:hover{transform:none}}
+
+@media(min-width:741px){
+ body:not(.expanded) nav{left:calc(3vw - 5px)}
+ body:not(.expanded) nav a{position:relative;width:54px;height:54px;gap:0}
+ body:not(.expanded) nav span{position:absolute;left:100%;padding:8px 13px;background:#1a2130;color:#edf3ff;border-radius:10px;font-size:14px;opacity:0;pointer-events:none}
+ body:not(.expanded) nav a:is(:hover,:focus-visible) span{opacity:1}
+ body:not(.expanded) .layout{margin-left:calc(80px + 3vw)}
+ nav{z-index:2}
+}
+.guest{width:auto;font:inherit;padding:0 10px;min-width:0}
+.guest span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:22vw}
+.guest svg,header button:not(.guest){flex-shrink:0}
+dialog{color:inherit;background:#10141c;border:1px solid #ffffff20;border-radius:24px;padding:clamp(20px,5vw,32px);width:min(410px,92vw);color-scheme:dark;font:inherit}
+dialog::backdrop{background:#020409b8;backdrop-filter:blur(7px)}
+dialog p{margin:8px 0 26px;font-size:14px}
+#alias{display:block;width:100%;border-radius:12px;padding:13px;margin:9px 0 20px;font:inherit;background:#090c12;color:white;border:1px solid #ffffff26}
+.motion,.buttons{display:flex;align-items:center;gap:10px}
+.motion input{accent-color:#98bdf8;width:18px;height:18px;margin:0}
+.buttons{justify-content:flex-end;margin-top:30px}
+.buttons button{width:auto;padding:0 14px;font:inherit}
+.buttons button:last-child{background:#edf3ff;color:#090c12}
+.reduced *{transition:none!important;animation:none!important}
+#storageWarning{text-align:center}
+@media(max-width:740px){.guest{font-size:13px;gap:5px;padding:0 4px}.guest span{max-width:28vw}}
