@@ -19,7 +19,7 @@ returns jsonb language plpgsql security definer set search_path='' as $$
 declare me uuid:=auth.uid(); target uuid; nick text:=trim(payload->>'name'); avatar text:=payload->>'icon';
 begin
  if me is null or (auth.jwt()->>'is_anonymous') is distinct from 'false' then raise exception 'account_required'; end if;
- insert into public.be_profiles(user_id,username) values(me,'os_'||me::text) on conflict(user_id) do nothing;
+ insert into public.be_profiles(user_id) values(me) on conflict(user_id) do nothing;
  insert into be_internal.members(id) values(me) on conflict do nothing;
  if op='save' then
   if coalesce(length(nick),0) not between 1 and 24 or nick ~ '[[:cntrl:]]' or coalesce(avatar,'') not in ('◆','★','♛','⚡','☾','♠') then raise exception 'bad_profile'; end if;
