@@ -30,9 +30,13 @@ async function sync(op='read',payload={}){
  }
  if(data.error){message(data.error==='duplicate'?'Já existe um pedido ou amizade.':'Código inválido ou pedidos desativados.');return}
  const unlocked=member && data.badges.some((earned,i)=>earned&&!member.badges[i]);
- if(unlocked&&op==='save')notify('Conquista desbloqueada · +'+(data.xp-member.xp)+' XP');
+ const reward=unlocked?data.xp-member.xp:0;
  member=data;
  render();
+ if(reward>0){
+  if(op==='save')notify('Conquista desbloqueada · +'+reward+' XP');
+  celebrate(op==='accept'&&prefs.open?prefs:document.body);
+ }
 }
 async function run(task){
  if(busy)return;
@@ -45,6 +49,7 @@ async function run(task){
    e.reason==='email_not_confirmed'?'Confirma o teu email antes de entrar.':
    e.status===400||e.status===401||e.status===422?'Verifica os dados da conta e a confirmação do email.':
    'Não foi possível sincronizar. Verifica a ligação e tenta novamente.');
+  if(prefs.open&&motionAllowed())find('#feedback').animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}],{duration:190});
   if(!prefs.open)find('#mode').textContent='Sincronização pendente. Abre Conta para tentar novamente.';
  }finally{busy=false;prefs.removeAttribute('aria-busy')}
 }
@@ -68,11 +73,17 @@ function render(){
  const friends=member?.friends||[];
  const count=friends.filter(f=>f.accepted).length;
  const pending=friends.filter(f=>!f.accepted&&f.incoming).length;
+ find('#pending').hidden=!pending;
+ find('#pending').textContent=String(pending);
+ find('#manage').textContent=pending?'Gerir ('+pending+')':'Gerir';
  find('.social p').textContent=member?count+' amigos · '+pending+' pedidos recebidos':'Entra na tua conta para adicionar amigos.';
  find('#friendInfo').textContent=member?(member.invites?'Partilha o teu código com amigos.':'Para receber pedidos, ativa a opção em Perfil.'):'Entra pelo separador Conta para gerir amizades.';
  find('#copy').textContent='Copiar código · '+(member?.code||'');
  find('#contacts').replaceChildren();
- for(const friend of friends){
+ find('#searchFriend').hidden=!friends.length;
+ if(!friends.length)find('#searchFriend').value='';
+ const priority=f=>f.accepted?1:f.incoming?0:2;
+ for(const friend of [...friends].sort((a,b)=>priority(a)-priority(b)||a.name.localeCompare(b.name,'pt'))){
   const row=element('div','');row.className='contact';
   row.append(element('strong',friend.icon+' '+friend.name),element('p',friend.accepted?'Amigo':friend.incoming?'Pedido recebido':'Pedido enviado'));
   function action(label,op){
@@ -87,7 +98,10 @@ function render(){
   action(friend.accepted?'Remover':friend.incoming?'Recusar':'Cancelar pedido','remove');
   find('#contacts').append(row);
  }
+ searchFriends();
  const earned=member?.badges.filter(Boolean).length||0;
+ find('#fraction').textContent=earned+' / 2';
+ find('#milestones progress').value=earned;
  const total=earned+(member?.games?.length||0);
  find('.summary p').textContent=member?total+' conquistas · '+member.xp+' XP':'Ainda sem conquistas';
  find('#score').textContent=member?member.xp+' XP · '+total+' conquistas':'Entra numa conta para guardar o teu progresso.';
@@ -101,6 +115,35 @@ function render(){
  badge('Em boa companhia','Faz a primeira amizade · 50 XP',member?.badges[1]);
  for(const title of member?.games||[])badge(title,'Desbloqueada',true);
  filterBadges();
+}
+const normalizeName=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+function searchFriends(){
+ const query=normalizeName(find('#searchFriend').value);
+ const rows=[...find('#contacts').children];
+ for(const row of rows)row.hidden=!normalizeName(row.firstChild.textContent).includes(query);
+ find('#noMatch').hidden=!rows.length||rows.some(row=>!row.hidden);
+}
+find('#searchFriend').oninput=searchFriends;
+const reducedSystem=matchMedia('(prefers-reduced-motion: reduce)');
+reducedSystem.addEventListener('change',()=>{
+ if(reducedSystem.matches)document.querySelectorAll('.burst').forEach(node=>node.remove());
+});
+function motionAllowed(){
+ return !document.body.classList.contains('reduced')&&!reducedSystem.matches;
+}
+function celebrate(host){
+ if(!motionAllowed())return;
+ const burst=element('div','');
+ burst.className='burst';
+ burst.setAttribute('aria-hidden','true');
+ host.append(burst);
+ for(let i=0;i<18;i++){
+  const piece=element('i','');
+  burst.append(piece);
+  const x=(Math.random()-.5)*270;
+  piece.animate([{opacity:1,transform:'translate(0,0)'},{opacity:1,transform:'translate('+x*.65+'px,-42px)'},{opacity:0,transform:'translate('+x+'px,110px) rotate(260deg)'}],{duration:800+i*15,easing:'ease-out'});
+ }
+ setTimeout(()=>burst.remove(),1150);
 }
 function filterBadges(){
  const status=find('.filters [aria-pressed=true]').dataset.filter;
@@ -137,12 +180,13 @@ find('#manage').onclick=()=>openPrefs(session?'friends':'account');
 find('#cancel').onclick=()=>prefs.close();
 find('#reveal').onchange=e=>find('#password').type=e.target.checked?'text':'password';
 find('#auth').onreset=()=>find('#password').type='password';
-prefs.onclose=()=>find('#auth').reset();
+prefs.onclose=()=>{find('#auth').reset();find('#searchFriend').value=''};
 find('#profile form').onsubmit=e=>{
  e.preventDefault();
  run(async()=>{
   const name=find('#alias').value.trim();
   save('reduce',find('#reduce').checked);
+  if(find('#reduce').checked)document.querySelectorAll('.burst').forEach(node=>node.remove());
   if(session){
    if(!member||!name)return message('Sincroniza a conta e preenche o nome.');
    await sync('save',{name,icon:find('#avatar').value,invites:find('#invites').checked});
