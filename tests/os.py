@@ -1,0 +1,69 @@
+"""Run from repo root with Playwright and Chromium. Auth uses simulated responses."""
+import os
+from threading import Thread
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from playwright.sync_api import sync_playwright
+
+server=ThreadingHTTPServer(('127.0.0.1',0),SimpleHTTPRequestHandler)
+Thread(target=server.serve_forever,daemon=True).start()
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM'))
+ for width in [320,390,768,1100,1440,1887]:
+  p=b.new_page(viewport=dict(width=width,height=820))
+  p.set_default_timeout(4000)
+  errors=[]
+  p.on('pageerror',lambda e: errors.append(str(e)))
+  profile=dict(name='Player',xp=0,badges=[False,False],icon='◆',invites=False,code='1234567890123456',friends=[])
+  def mock(route):
+   req=route.request
+   data=dict(access_token='test',refresh_token='refresh',user=dict(email='test@example.org'))
+   if 'signup' in req.url: data={}
+   if '/rpc/' in req.url:
+    op=req.post_data_json['op']
+    if op=='save':profile.update(name=req.post_data_json['payload']['name'],badges=[True,False],xp=25)
+    if op=='invite':profile.update(friends=[dict(name='Demo',icon='★',incoming=False,token='demo')])
+    if op=='remove':profile.update(friends=[])
+    data=profile
+   route.fulfill(json=data,headers={'Access-Control-Allow-Origin':'*'})
+  p.route('https://*.supabase.co/**',mock)
+  p.goto('http://127.0.0.1:%s/'%server.server_port)
+  p.evaluate('navigator.serviceWorker.ready.then(()=>true)')
+  p.click('.summary')
+  p.click('[data-filter=yes]')
+  assert p.is_visible('#noBadges')
+  p.click('[data-filter=no]')
+  assert p.locator('#badges .empty:visible').count()==2
+  p.click('.guest');p.click('[data-tab=account]')
+  for action in ['signup','login']:
+   p.fill('#email','demo@example.org');p.fill('#password','simulated-password')
+   p.check('#reveal')
+   assert p.get_attribute('#password','type')=='text'
+   p.click('[value='+action+']')
+   if action=='signup':p.wait_for_function("document.querySelector('#feedback').textContent.includes('Verifica o email')")
+   else:p.wait_for_selector('#personal:visible')
+   assert p.get_attribute('#password','type')=='password'
+  p.fill('#alias','Pinto')
+  p.click('#profile .buttons button')
+  p.wait_for_selector('#toast.visible')
+  assert '25 XP' in p.inner_text('#score')
+  p.click('.guest');p.click('[data-tab=friends]')
+  p.fill('#code','abcdef1234567890')
+  p.click('#invite button')
+  p.wait_for_selector('.contact')
+  assert p.evaluate("document.querySelector('dialog').scrollWidth<=document.querySelector('dialog').clientWidth")
+  p.click('.contact button')
+  p.wait_for_selector('.contact',state='detached')
+  p.click('[data-tab=account]');p.click('#logout');p.wait_for_selector('#auth:visible')
+  p.keyboard.press('Escape')
+  p.emulate_media(reduced_motion='reduce')
+  p.click('header a')
+  assert p.evaluate("document.getAnimations().length===0")
+  p.context.set_offline(True)
+  p.reload()
+  p.wait_for_selector('.hero')
+  assert p.inner_text('#nickname')=='Convidado'
+  assert p.evaluate("Promise.all(['favicon.ico','apple-touch-icon.png','maskable.png','app.webmanifest'].map(async url=>(await fetch(url)).ok)).then(a=>a.every(Boolean))")
+  assert not errors,errors
+  p.close()
+  print(width,'ok')
+server.shutdown()

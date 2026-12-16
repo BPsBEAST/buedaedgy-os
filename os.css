@@ -138,3 +138,27 @@ details,.contact{border-top:1px solid #ffffff18;margin-top:18px;padding-top:16px
 #badges strong{color:#bed5ff}
 dialog[aria-busy=true] button:not(#cancel){opacity:.6;pointer-events:none}
 @media(max-width:500px){#manage{float:none;margin:10px 0 0}}
+
+.filters{max-width:380px}
+.filters button{cursor:pointer;font:inherit;font-size:14px;width:auto;background:#111720}
+#badges [data-done=yes]{background:linear-gradient(115deg,#18263c,#101217);border-color:#729bdf55}
+#score{font-variant-numeric:tabular-nums;color:#adcaff}
+#toast{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-12px);padding:14px 20px;opacity:0;pointer-events:none;z-index:6;border:1px solid #729bdf55;border-radius:16px;background:#101a2af5;color:#c7deff;width:max-content;max-width:92vw;box-shadow:0 12px 32px #0006}
+#toast.visible{opacity:1;transform:translate(-50%,0)}
+@keyframes rise{from{opacity:0;transform:translateY(7px)}}
+@keyframes pop{from{opacity:.3;transform:scale(.94)}}
+@keyframes shine{from{background-position:150% 0}to{background-position:-50% 0}}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduced) :is(section:not([hidden]),dialog[open],#settings>div:not([hidden]),#badges .empty){animation:rise .21s ease-out}
+ body:not(.reduced) :is(#score,.medal,.motion input:checked){animation:pop .25s ease-out;transform-origin:left center}
+ body:not(.reduced) :is(#toast,.action span,nav svg,.summary,.medal svg,button){transition:transform .2s ease-out,opacity .18s,background-color .2s,border-color .2s}
+ body:not(.reduced) dialog[aria-busy=true] #feedback{background:linear-gradient(100deg,transparent 35%,#729bdf22,transparent 65%) 0 0/200% 100%;animation:shine 1.4s linear infinite}
+ body:not(.reduced) :is(button,.action):active{transform:scale(.97)}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ body:not(.reduced) .action:hover span{transform:translate(2px,-2px)}
+ body:not(.reduced) nav a:hover svg{transform:translateY(-2px)}
+ body:not(.reduced) .summary:hover{transform:perspective(700px) rotateX(2deg) translateY(-2px)}
+ body:not(.reduced) .summary:hover .medal svg{transform:scale(1.09)}
+}
+.reduced .action:hover{transform:none}

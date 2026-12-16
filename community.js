@@ -29,6 +29,8 @@ async function sync(op='read',payload={}){
   data=await call();
  }
  if(data.error){message(data.error==='duplicate'?'Já existe um pedido ou amizade.':'Código inválido ou pedidos desativados.');return}
+ const unlocked=member && data.badges.some((earned,i)=>earned&&!member.badges[i]);
+ if(unlocked&&op==='save')notify('Conquista desbloqueada · +'+(data.xp-member.xp)+' XP');
  member=data;
  render();
 }
@@ -75,7 +77,10 @@ function render(){
   row.append(element('strong',friend.icon+' '+friend.name),element('p',friend.accepted?'Amigo':friend.incoming?'Pedido recebido':'Pedido enviado'));
   function action(label,op){
    const button=element('button',label);
-   button.onclick=()=>run(()=>sync(op,{token:friend.token}));
+   button.onclick=()=>run(async()=>{
+    await sync(op,{token:friend.token});
+    message(op==='accept'?'✓ Pedido aceite · '+member.xp+' XP':'✓ '+(friend.accepted?'Amizade removida':'Pedido removido'));
+   });
    row.append(button);
   }
   if(friend.incoming&&!friend.accepted)action('Aceitar','accept');
@@ -88,15 +93,36 @@ function render(){
  find('#score').textContent=member?member.xp+' XP · '+total+' conquistas':'Entra numa conta para guardar o teu progresso.';
  find('#badges').replaceChildren();
  function badge(title,desc,done){
-  const card=element('div','');card.className='empty';
+  const card=element('div','');card.className='empty';card.dataset.done=done?'yes':'no';
   card.append(element('strong',(done?'✓ ':'◇ ')+title),element('p',desc));
   find('#badges').append(card);
  }
  badge('À tua maneira','Guarda o teu perfil · 25 XP',member?.badges[0]);
  badge('Em boa companhia','Faz a primeira amizade · 50 XP',member?.badges[1]);
  for(const title of member?.games||[])badge(title,'Desbloqueada',true);
+ filterBadges();
+}
+function filterBadges(){
+ const status=find('.filters [aria-pressed=true]').dataset.filter;
+ for(const item of find('#badges').children)item.hidden=status!=='all'&&item.dataset.done!==status;
+ find('#noBadges').hidden=!!find('#badges .empty:not([hidden])');
+}
+for(const button of document.querySelectorAll('[data-filter]')){
+ button.onclick=()=>{
+  for(const item of document.querySelectorAll('[data-filter]'))item.setAttribute('aria-pressed',String(item===button));
+  filterBadges();
+ };
+}
+let toastTimer;
+function notify(text){
+ const toast=find('#toast');
+ clearTimeout(toastTimer);
+ toast.textContent='✓  '+text;
+ toast.classList.add('visible');
+ toastTimer=setTimeout(()=>toast.classList.remove('visible'),3200);
 }
 function tab(id){
+ if(id!=='account')find('#auth').reset();
  for(const button of prefs.querySelectorAll('[data-tab]')){
   const active=button.dataset.tab===id;
   find('#'+button.dataset.tab).hidden=!active;
@@ -109,6 +135,8 @@ function openPrefs(id){render();tab(id);prefs.showModal()}
 find('.guest').onclick=()=>openPrefs('profile');
 find('#manage').onclick=()=>openPrefs(session?'friends':'account');
 find('#cancel').onclick=()=>prefs.close();
+find('#reveal').onchange=e=>find('#password').type=e.target.checked?'text':'password';
+find('#auth').onreset=()=>find('#password').type='password';
 prefs.onclose=()=>find('#auth').reset();
 find('#profile form').onsubmit=e=>{
  e.preventDefault();
@@ -120,6 +148,7 @@ find('#profile form').onsubmit=e=>{
    await sync('save',{name,icon:find('#avatar').value,invites:find('#invites').checked});
   }else{save('name',name);apply(name,find('#reduce').checked)}
   prefs.close();
+  if(!find('#toast').classList.contains('visible'))notify('Preferências guardadas');
  });
 };
 find('#auth').onsubmit=e=>{
@@ -146,7 +175,7 @@ find('#copy').onclick=async()=>{
 };
 find('#invite').onsubmit=e=>{
  e.preventDefault();
- run(async()=>{await sync('invite',{code:find('#code').value});find('#invite').reset()});
+ run(async()=>{await sync('invite',{code:find('#code').value});if(find('#feedback').textContent==='A sincronizar…'){find('#invite').reset();message('✓ Pedido enviado')}});
 };
 render();
 if(session)run(()=>sync());

@@ -4,10 +4,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08090b">
 <title>Início · buedaedgy.</title>
-<link rel="stylesheet" href="os.css?v=20261216-05">
+<link rel="stylesheet" href="os.css?v=20261216-06">
 <link rel="manifest" href="./app.webmanifest">
-<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="buedaedgy.">
 <body>
+<div id="toast" role="status"></div>
 <header><button id="menu" aria-label="Expandir menu" aria-controls="rail" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6H21M3 12H16M3 18H21"/></svg></button><a href="#inicio">buedaedgy.</a><button class="guest" aria-haspopup="dialog" title="Preferências"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg><span id="nickname">Convidado</span>▾</button><button id="toggle" aria-controls="panel" aria-expanded="true" aria-label="Recolher painel"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4V20"/></svg></button></header><p hidden role="status" id="storageWarning">Não foi possível guardar as preferências neste navegador.</p>
 <nav id="rail" aria-label="Principal">
 <a href="#inicio"><svg viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg><span>Início</span></a>
@@ -20,7 +23,11 @@
 <div class="recent"><h2>Jogados recentemente</h2><div class="empty"><svg viewBox="0 0 24 24"><path d="M8 6H16Q20 6 21 12L22 18Q21 22 16 16H8Q3 22 2 18L3 12Q4 6 8 6ZM6 11H10M8 9V13M15 12H15.2M18 10H18.2"/></svg><p>Ainda não jogaste nenhum jogo.</p></div></div>
 </section>
 <section hidden id="biblioteca"><h1>Biblioteca<span>.</span></h1><p>Ainda não há jogos disponíveis.</p></section>
-<section hidden id="conquistas"><h1>Conquistas<span>.</span></h1><p id="score"></p><div id="badges"></div></section>
+<section hidden id="conquistas"><h1>Conquistas<span>.</span></h1><p id="score"></p><div class="tabs filters" aria-label="Filtrar conquistas" role="group">
+<button data-filter="all" aria-pressed="true">Todas</button>
+<button data-filter="yes" aria-pressed="false">Obtidas</button>
+<button data-filter="no" aria-pressed="false">Por obter</button>
+</div><div id="badges"></div><p id="noBadges" hidden>Sem conquistas neste filtro.</p></section>
 </main>
 <aside id="panel" aria-label="Atividade">
 <a class="summary" href="#conquistas"><div class="label">Conquistas <span>↗</span></div>
@@ -46,7 +53,7 @@
  <div id="account" hidden>
  <form id="auth"><p>Usa a tua conta EDGY ou cria uma conta opcional.</p>
  <label>Email<input type="email" required autocomplete="email" id="email"></label>
- <label>Palavra-passe<input type="password" required autocomplete="current-password" id="password"></label>
+ <label>Palavra-passe<input type="password" required autocomplete="current-password" id="password"></label><label class="motion"><input type="checkbox" id="reveal">Mostrar palavra-passe</label>
  <p>Novas contas requerem pelo menos 12 caracteres.</p><div class="buttons"><button value="login">Entrar</button><button value="signup">Criar conta</button></div></form>
  <div id="session" hidden><p id="identity"></p><button id="sync">Sincronizar</button><button id="logout">Terminar sessão</button></div>
  </div>
@@ -102,5 +109,5 @@ function show(){
 }
 window.addEventListener('hashchange',show);show();
 </script>
-<script src="./community.js?v=1"></script>
+<script src="./community.js?v=2"></script>
 </body></html>
