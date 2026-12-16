@@ -289,3 +289,21 @@ function setupCardMotion(){
  for(const node of document.querySelectorAll('#inicio .empty,.summary,.social'))observer.observe(node);
 }
 setupCardMotion();
+
+// Capture before a click changes the panel, route or form content.
+const pressTimers=new WeakMap();
+document.addEventListener('click',event=>{
+ const control=event.target.closest('button:not(:disabled),.action,nav a');
+ if(!control||!motionAllowed())return;
+ const box=control.getBoundingClientRect();
+ const position=(value,start,size)=>event.detail&&size?Math.max(0,Math.min(100,(value-start)*100/size)):50;
+ control.style.setProperty('--px',position(event.clientX,box.left,box.width)+'%');
+ control.style.setProperty('--py',position(event.clientY,box.top,box.height)+'%');
+ if(control.classList.contains('pulsing')){
+  clearTimeout(pressTimers.get(control));
+  control.classList.remove('pulsing');
+  void control.offsetWidth;
+ }
+ control.classList.add('pulsing');
+ pressTimers.set(control,setTimeout(()=>control.classList.remove('pulsing'),500));
+},true);
