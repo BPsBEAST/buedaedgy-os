@@ -113,3 +113,28 @@ dialog p{margin:8px 0 26px;font-size:14px}
 .reduced *{transition:none!important;animation:none!important}
 #storageWarning{text-align:center}
 @media(max-width:740px){.guest{font-size:13px;gap:5px;padding:0 4px}.guest span{max-width:28vw}}
+[hidden]{display:none!important}
+dialog{max-height:88svh}
+dialog h2{margin:0}
+dialog button,#manage,summary{font:inherit;font-size:14px;width:auto;padding:0 12px;color:#bdd2f6;cursor:pointer}
+dialog button,#manage{display:inline-grid;background:#ffffff09;margin:2px}
+dialog p{overflow-wrap:anywhere;line-height:1.45;margin:12px 0}
+dialog input:not([type=checkbox]),select{display:block;width:100%;min-width:0;background:#090c12;color:white;border:1px solid #ffffff26;border-radius:12px;font:inherit;padding:12px;margin:8px 0 16px}
+#avatar{font-size:22px;color:#adcaff}
+.row,.tabs{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.tabs{margin:18px 0}
+.tabs button{flex:1;padding:0 4px;margin:0}
+.tabs [aria-pressed=true],#auth button:first-child{background:#dce9ff;color:#090c12}
+#auth button:last-child{background:#ffffff09;color:#bdd2f6}
+#auth .buttons{gap:4px;justify-content:start}
+#auth button{font-size:14px;padding:0 10px}
+#cancel{font-size:23px}
+#feedback{color:#abcaff}
+#feedback:empty{display:none}
+#invite input{margin:10px 0}
+details,.contact{border-top:1px solid #ffffff18;margin-top:18px;padding-top:16px;overflow-wrap:anywhere}
+#manage{float:right;margin-top:-30px}
+#badges .empty{flex-wrap:wrap;justify-content:space-between}
+#badges strong{color:#bed5ff}
+dialog[aria-busy=true] button:not(#cancel){opacity:.6;pointer-events:none}
+@media(max-width:500px){#manage{float:none;margin:10px 0 0}}
