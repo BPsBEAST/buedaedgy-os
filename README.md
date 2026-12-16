@@ -1,8 +1,8 @@
 # buedaedgy.
 
-Primeira fase de dados · 16 dezembro 2026 · documentação 0.6
+Interface inicial · 16 dezembro 2026
 
-Uma aplicação para jogar sozinho ou com amigos. Cada jogo tem desenvolvimento independente. O OS reúne catálogo, navegação e serviços comuns. Abrir index.html para pré-visualizar a navegação estática. Sem ligação a dados. [Ordem sugerida](docs/ORDER.md).
+Uma aplicação para jogar sozinho ou com amigos. Cada jogo tem desenvolvimento independente. O OS reúne catálogo, navegação e serviços comuns. Servir a raiz com `python -m http.server 8000` e abrir http://localhost:8000/ para pré-visualizar a navegação estática. Sem ligação a dados. [Ordem sugerida](docs/ORDER.md).
 
 Começa pelo [resumo](docs/START_HERE.md) e pelas [decisões pendentes](docs/ROADMAP.md). Para um chat novo, usa o pedido seguinte.
 
