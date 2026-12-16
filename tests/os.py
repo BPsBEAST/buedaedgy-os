@@ -109,4 +109,16 @@ with sync_playwright() as pw:
    p.emulate_media(reduced_motion='reduce')
    p.hover('.summary')
    assert not p.locator('.tracking').count()
+  p.emulate_media(reduced_motion='no-preference')
+  if touch:
+   p.tap('.guest')
+   p.tap('[data-tab=account]')
+   target='[data-tab=account]'
+  else:
+   p.focus('#menu')
+   p.keyboard.press('Enter')
+   target='#menu'
+  assert p.locator(target).evaluate("e=>getComputedStyle(e,'::after').animationName==='buttonLight'")
+  p.emulate_media(reduced_motion='reduce')
+  assert p.locator(target).evaluate("e=>getComputedStyle(e,'::after').animationName==='none'")
   print('passed',touch)
