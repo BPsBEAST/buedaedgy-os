@@ -1,6 +1,6 @@
 # buedaedgy.
 
-Pré-produção · 16 dezembro 2026 · documentação 0.5
+Primeira fase de dados · 16 dezembro 2026 · documentação 0.6
 
 Uma aplicação para jogar sozinho ou com amigos. Cada jogo tem desenvolvimento independente. O OS reúne catálogo, navegação e serviços comuns. Ainda não há aplicação executável.
 
@@ -27,3 +27,4 @@ Começa pelo [resumo](docs/START_HERE.md) e pelas [decisões pendentes](docs/ROA
 - [AGENTS](docs/templates/AGENTS.md)
 - [GAME_SPEC](docs/templates/GAME_SPEC.md)
 - [STATUS](docs/templates/STATUS.md)
+- [Estado da base de dados](docs/DATABASE.md)

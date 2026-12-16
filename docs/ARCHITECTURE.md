@@ -1,0 +1,12 @@
+# Arquitetura técnica candidata
+- Hub: React + TypeScript + Vite, Tailwind CSS, componentes acessíveis, Magic UI e Motion seletivamente. PWA se adequado após validação.
+- Jogos de cartas, puzzle e tabuleiro: interface web/React e motor de regras separado da UI.
+- Arcade 2D: Canvas ou Phaser conforme a necessidade.
+- Jogos 3D: Three.js ou tecnologia que já exista no projeto e seja adequada; migrar apenas se houver benefício comprovado.
+- Dados: um sistema de identidade, histórico, amigos e XP quando for necessário; não replicar contas por jogo.
+- Multiplayer: serviço de salas/códigos e presença partilhável; partidas com estado autoritativo no servidor quando a integridade importa. Estratégia específica para cada tipo de jogo; não impor um motor de rede único a todos.
+- Convidados: jogar com nome e código/link, sem registo obrigatório para experiências casuais; conta opcional inicialmente (aprovado). Conta para favoritos sincronizados, amigos, XP e rankings.
+- Deploy: cada jogo tem pipeline, versão e URL próprios. O hub regista endereços autorizados e lança o jogo. A experiência visível será uma única app com rotas internas, e não uma lista de links externos. Módulos independentes são publicados como builds versionados carregados sob pedido. Avaliar técnica de integração e isolamento no protótipo; navegação autónoma permanece opção de desenvolvimento/teste, não a experiência final. Domínio e alojamento a decidir, privilegiando ferramentas gratuitas.
+- Carregar catálogo e capas primeiro; código e assets do jogo apenas ao abrir o jogo. Jogos 3D não devem aumentar o bundle inicial do hub.
+- Tokens de autenticação não circulam em query strings; usar fluxo seguro de sessão/tickets curtos, HTTPS e validação no servidor. Nunca versionar chaves. Não confiar em resultados/XP fornecidos pelo browser. Se embebido, validar origem e esquema de mensagens entre janelas.
+- Evitar que um erro de jogo afete todo o OS; oferecer fallback e retorno ao menu.

@@ -1,0 +1,1 @@
+Ler STATUS.md, a entrada do jogo no OS e as regras centrais relevantes. Confirmar branch e alterações antes de editar. Preservar dados e compatibilidade. Registar comandos de arranque, build e testes no README. Atualizar STATUS.md no fim e comunicar alterações de integração ao OS.

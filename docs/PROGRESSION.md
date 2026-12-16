@@ -1,0 +1,8 @@
+# Achievements e perfil • propostas
+- Página global: total desbloqueado, progresso por jogo, raridade definida por critérios de design inicialmente (não números de utilizadores inventados), filtros bloqueados/desbloqueados, recentes e favoritos. Exibir data de desbloqueio e progresso para conquistas contáveis; manter segredos opcionais.
+- Página por jogo: coleção de desafios, milestones, regras claras, totais e progressão verificável. Perfil: vitrine opcional de conquistas e XP global.
+- Exemplos originais: Underground (primeira corrida, mestre da condução, explorar cidades), Alibi (primeiro caso, resolução sem pistas adicionais), Impostor (investigação bem sucedida, disfarce convincente), Sketch (primeiro desenho adivinhado).
+- Cada repo de jogo define achievements estáveis e versionados com id único, gameId, title, description, categoria/raridade, objetivo, recompensa XP se aplicável e arte. O OS mantém catálogo global e registos por utilizador. Eventos de progresso têm idempotência e validação adequada; não confiar em um evento JS do cliente para ranking competitivo. Não prometer anti-cheat absoluto nem ranking validado para jogos offline.
+- Não impor grind, contagens de tempo excessivo ou notificações intrusivas. Animação de desbloqueio breve, que não interrompe jogo; opção de desligar animações e som. Contas podem sincronizar; convidados guardam progresso local quando disponível e podem importar com confirmação.
+
+Simulação de equilíbrio — Common 25, Uncommon 50, Rare 100, Epic 250, Legendary 500 XP. Mastery 1000 XP por coleção completa. Definir impacto de novas conquistas antes de lançar. Estudar níveis global e individual, rankings por jogo e amigos, banners, títulos, molduras e vitrine. Desafios periódicos por decidir.
