@@ -83,3 +83,30 @@ with sync_playwright() as pw:
   p.close()
   print(width,'ok')
 server.shutdown()
+
+from pathlib import Path
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM'),args=['--no-sandbox'])
+ for touch in (False,True):
+  p=b.new_page(viewport=dict(width=390 if touch else 1440,height=850),has_touch=touch,is_mobile=touch)
+  p.set_default_timeout(2200)
+  p.goto(Path('index.html').resolve().as_uri())
+  p.wait_for_timeout(600)
+  if touch:
+   p.tap('.summary')
+   p.wait_for_selector('#conquistas:visible')
+   assert not p.locator('.tracking').count()
+   p.tap('nav a:first-child')
+   p.wait_for_selector('.hero')
+  else:
+   for item in ['.summary','.social','.empty','.action']:
+    p.locator(item).first.hover(position={'x':21,'y':24})
+    p.wait_for_selector('.magnetic' if item=='.action' else item+'.tracking')
+    p.wait_for_timeout(200)
+    assert p.locator('.tracking').evaluate("e=>getComputedStyle(e).transform!=='none'")
+   p.mouse.move(1,1)
+   assert not p.locator('.tracking').count()
+   p.emulate_media(reduced_motion='reduce')
+   p.hover('.summary')
+   assert not p.locator('.tracking').count()
+  print('passed',touch)
