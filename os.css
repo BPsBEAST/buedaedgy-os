@@ -161,3 +161,19 @@ dialog[aria-busy=true] button:not(#cancel){opacity:.6;pointer-events:none}
  body:not(.reduced) .summary:hover .medal svg{transform:scale(1.09)}
 }
 .reduced .action:hover{transform:none}
+
+#milestones{display:block;max-width:380px;color:#c5cfdf;font-size:14px}
+#fraction{float:right;font-variant-numeric:tabular-nums}
+progress{display:block;width:100%;height:6px;border:0;border-radius:10px;overflow:hidden;accent-color:#80abef;background:#1a2535;margin:10px 0 24px}
+progress::-webkit-progress-bar{background:#1a2535}
+progress::-webkit-progress-value{background:linear-gradient(90deg,#4679ca,#b7d6ff)}
+#pending{color:#102040;background:#99bdff;font-size:11px;padding:1px 5px;border-radius:12px}
+.tabs button[data-tab=friends]{display:flex;align-items:center;justify-content:center;gap:3px}
+.burst{position:fixed;inset:0;z-index:9;pointer-events:none;overflow:hidden}
+.burst i{position:absolute;top:15%;left:50%;width:5px;height:9px;border-radius:2px;background:#88baff}
+.burst i:nth-child(odd){background:#e8f4ff}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduced) progress::-webkit-progress-value{transition:width .4s ease}
+ body:not(.reduced) .contact:not([hidden]){animation:rise .18s ease-out}
+ body:not(.reduced) #pending:not([hidden]){animation:pop .22s ease-out}
+}
