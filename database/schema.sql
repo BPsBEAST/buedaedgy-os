@@ -1,7 +1,6 @@
 -- Reference for a clean schema. Already applied on EDGY. No personal data.
 create table public.be_profiles (
  user_id uuid primary key references auth.users(id) on delete cascade,
- username text not null unique, display_name text, avatar_path text,
  created_at timestamptz not null default now()
 );
 create table public.be_games (
