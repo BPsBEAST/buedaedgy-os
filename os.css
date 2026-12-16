@@ -152,7 +152,7 @@ dialog[aria-busy=true] button:not(#cancel){opacity:.6;pointer-events:none}
  body:not(.reduced) :is(#score,.medal,.motion input:checked){animation:pop .25s ease-out;transform-origin:left center}
  body:not(.reduced) :is(#toast,.action span,nav svg,.summary,.medal svg,button){transition:transform .2s ease-out,opacity .18s,background-color .2s,border-color .2s}
  body:not(.reduced) dialog[aria-busy=true] #feedback{background:linear-gradient(100deg,transparent 35%,#729bdf22,transparent 65%) 0 0/200% 100%;animation:shine 1.4s linear infinite}
- body:not(.reduced) :is(button,.action):active{transform:scale(.97)}
+
 }
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  body:not(.reduced) .action:hover span{transform:translate(2px,-2px)}
@@ -196,7 +196,7 @@ progress::-webkit-progress-value{background:linear-gradient(90deg,#4679ca,#b7d6f
  body:not(.reduced) .summary:is(:hover,:focus-visible,:active) .medal::after{animation:glint .8s ease-out}
  body:not(.reduced) :is(.label span,.empty svg,.action){transition:transform .22s ease-out,background-color .2s}
  body:not(.reduced) .summary:is(:hover,:focus-visible) .label span{transform:translate(3px,-3px)}
- body:not(.reduced) .tabs button[aria-pressed=true]{animation:pop .18s ease-out}
+
  body:not(.reduced) .guest svg{transition:transform .28s}
  body:not(.reduced):has(dialog[open]) .guest svg{transform:scale(1.12)}
 }
@@ -206,4 +206,29 @@ progress::-webkit-progress-value{background:linear-gradient(90deg,#4679ca,#b7d6f
  body:not(.reduced) .tracking:not(:active){transform:perspective(1300px) translateY(-2px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));border-color:#84b1f760;box-shadow:0 12px 30px #0003;transition-duration:.13s}
  body:not(.reduced) .magnetic:not(:active){transform:translate(var(--pull-x),var(--pull-y))}
  body:not(.reduced) .empty.tracking svg{transform:rotate(-8deg) scale(1.09)}
+}
+
+/* Keep the press on a separate scale axis from magnetic translation. */
+:is(button,.action,nav a){position:relative;isolation:isolate}
+:is(button,.action,nav a):focus-visible{outline:2px solid #91bcff;outline-offset:3px}
+:is(button,.action,nav a):active{box-shadow:inset 0 0 0 2px #729bdfab}
+@keyframes buttonRelease{
+ 0%{scale:.93}
+ 52%{scale:1.04}
+ 100%{scale:1}
+}
+@keyframes buttonLight{
+ from{opacity:.95;clip-path:circle(0% at var(--px) var(--py))}
+ to{opacity:0;clip-path:circle(145% at var(--px) var(--py))}
+}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduced) :is(button,.action,nav a):active{scale:.94}
+ body:not(.reduced) .pulsing{animation:buttonRelease .32s ease-out}
+ body:not(.reduced) .pulsing::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#619fffa6;pointer-events:none;animation:buttonLight .48s ease-out both}
+ body:not(.reduced) #menu svg,body:not(.reduced) #toggle svg{transition:transform .32s cubic-bezier(.2,.8,.25,1.3)}
+ body:not(.reduced) #menu[aria-expanded=true] svg{transform:rotate(90deg)}
+ body:not(.reduced) #toggle[aria-expanded=false] svg{transform:rotateY(180deg)}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ body:not(.reduced) button:not(:disabled):hover:not(:active){transform:translateY(-2px);box-shadow:0 4px 15px #3266b538,inset 0 0 0 1px #91bcff66}
 }
