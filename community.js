@@ -229,3 +229,63 @@ window.addEventListener('beforeinstallprompt',event=>{
  find('#install').hidden=false;
  find('#install').onclick=()=>{event.prompt();find('#install').hidden=true};
 });
+
+// One shared pointer update per frame, including dynamically rendered badges.
+function setupCardMotion(){
+ const targets='.hero,.summary,.social,.empty';
+ const fine=matchMedia('(hover:hover) and (pointer:fine)');
+ let frame=0,card,magnet;
+ function clear(){
+  cancelAnimationFrame(frame);
+  frame=0;
+  card?.classList.remove('tracking');
+  magnet?.classList.remove('magnetic');
+  card=magnet=null;
+ }
+ function track(event){
+  if(event.pointerType!=='mouse'||!fine.matches||!motionAllowed())return;
+  const next=event.target.closest(targets);
+  const action=event.target.closest('.action');
+  if(next!==card||action!==magnet)clear();
+  if(!next)return;
+  card=next;
+  magnet=action;
+  cancelAnimationFrame(frame);
+  frame=requestAnimationFrame(()=>{
+   const rect=card.getBoundingClientRect();
+   const button=magnet?.getBoundingClientRect();
+   const unit=(value,size)=>Math.max(-1,Math.min(1,2*value/size-1));
+   const x=unit(event.clientX-rect.left,rect.width);
+   const y=unit(event.clientY-rect.top,rect.height);
+   const angle=Math.min(4,920/Math.max(rect.width,rect.height));
+   const style=card.style;
+   style.setProperty('--tilt-x',(-y*angle)+'deg');
+   style.setProperty('--tilt-y',x*angle+'deg');
+   style.setProperty('--light-x',(x+1)*50+'%');
+   style.setProperty('--light-y',(y+1)*50+'%');
+   card.classList.add('tracking');
+   if(button){
+    magnet.style.setProperty('--pull-x',unit(event.clientX-button.left,button.width)*5+'px');
+    magnet.style.setProperty('--pull-y',unit(event.clientY-button.top,button.height)*3+'px');
+    magnet.classList.add('magnetic');
+   }
+  });
+ }
+ document.addEventListener('pointermove',track,{passive:true});
+ document.documentElement.addEventListener('pointerleave',clear);
+ for(const type of ['blur','hashchange','pointercancel','scroll','resize'])window.addEventListener(type,clear,{passive:true});
+ document.addEventListener('keydown',clear);
+ document.addEventListener('click',clear);
+ reducedSystem.addEventListener('change',clear);
+ fine.addEventListener('change',clear);
+ if(!('IntersectionObserver' in window))return;
+ const observer=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+   if(!entry.isIntersecting)continue;
+   observer.unobserve(entry.target);
+   if(motionAllowed())entry.target.classList.add('arrived');
+  }
+ },{threshold:.12});
+ for(const node of document.querySelectorAll('#inicio .empty,.summary,.social'))observer.observe(node);
+}
+setupCardMotion();
