@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-PT">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090b">
+<title>Início · buedaedgy.</title>
+<link rel="stylesheet" href="os.css">
+<body>
+<header><a href="#inicio">buedaedgy.</a><span>Convidado</span></header>
+<nav aria-label="Principal">
+<a href="#inicio"><svg viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg>Início</a>
+<a href="#biblioteca"><svg viewBox="0 0 24 24"><path d="M3 4H7V20H3ZM11 4V20M15 5L19 4 22 19 18 20Z"/></svg>Biblioteca</a>
+<a href="#conquistas"><svg viewBox="0 0 24 24"><path d="M6 3H18V9A6 6 0 0 1 6 9ZM6 5H2Q2 12 7 12M18 5H22Q22 12 17 12M12 15V21M7 21H17"/></svg>Conquistas</a>
+</nav>
+<main>
+<section id="inicio">
+<div class="hero"><div class="art" aria-hidden="true"></div><div class="intro"><h1>O teu espaço<br>de jogo<span>.</span></h1><a class="action" href="#biblioteca">Abrir biblioteca <span aria-hidden="true">↗</span></a></div></div>
+<h2>Jogados recentemente</h2><p>Ainda não jogaste nenhum jogo.</p>
+</section>
+<section hidden id="biblioteca"><h1>Biblioteca<span>.</span></h1><p>Ainda não há jogos disponíveis.</p></section>
+<section hidden id="conquistas"><h1>Conquistas<span>.</span></h1><p>As tuas conquistas vão aparecer aqui.</p></section>
+</main>
+<script>
+const links=[...document.querySelectorAll('nav a')];
+function show(){
+ const current=links.find(a=>a.hash===location.hash)||links[0];
+ for(const link of links){
+  document.querySelector(link.hash).hidden=link!==current;
+  if(link===current) link.setAttribute('aria-current','page');
+  else link.removeAttribute('aria-current');
+ }
+ document.title=current.textContent+' · buedaedgy.';
+ const title=document.querySelector('section:not([hidden]) h1');
+ title.tabIndex=-1;
+ title.focus({preventScroll:true});
+ window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',show);show();
+</script>
+</body></html>
