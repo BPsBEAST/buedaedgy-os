@@ -148,7 +148,7 @@ dialog[aria-busy=true] button:not(#cancel){opacity:.6;pointer-events:none}
 @keyframes pop{from{opacity:.3;transform:scale(.94)}}
 @keyframes shine{from{background-position:150% 0}to{background-position:-50% 0}}
 @media(prefers-reduced-motion:no-preference){
- body:not(.reduced) :is(section:not([hidden]),dialog[open],#settings>div:not([hidden]),#badges .empty){animation:rise .21s ease-out}
+ body:not(.reduced) :is(section:not([hidden]),dialog[open],#settings>div:not([hidden])){animation:rise .21s ease-out}
  body:not(.reduced) :is(#score,.medal,.motion input:checked){animation:pop .25s ease-out;transform-origin:left center}
  body:not(.reduced) :is(#toast,.action span,nav svg,.summary,.medal svg,button){transition:transform .2s ease-out,opacity .18s,background-color .2s,border-color .2s}
  body:not(.reduced) dialog[aria-busy=true] #feedback{background:linear-gradient(100deg,transparent 35%,#729bdf22,transparent 65%) 0 0/200% 100%;animation:shine 1.4s linear infinite}
@@ -157,7 +157,6 @@ dialog[aria-busy=true] button:not(#cancel){opacity:.6;pointer-events:none}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  body:not(.reduced) .action:hover span{transform:translate(2px,-2px)}
  body:not(.reduced) nav a:hover svg{transform:translateY(-2px)}
- body:not(.reduced) .summary:hover{transform:perspective(700px) rotateX(2deg) translateY(-2px)}
  body:not(.reduced) .summary:hover .medal svg{transform:scale(1.09)}
 }
 .reduced .action:hover{transform:none}
@@ -176,4 +175,35 @@ progress::-webkit-progress-value{background:linear-gradient(90deg,#4679ca,#b7d6f
  body:not(.reduced) progress::-webkit-progress-value{transition:width .4s ease}
  body:not(.reduced) .contact:not([hidden]){animation:rise .18s ease-out}
  body:not(.reduced) #pending:not([hidden]){animation:pop .22s ease-out}
+}
+
+/* Sapphire highlights and short interactions */
+:is(.hero,.summary,.social,.empty){position:relative}
+@keyframes cardIn{from{opacity:0;translate:0 12px;scale:.99}}
+@keyframes glint{from{background-position:130% 0}to{background-position:-30% 0}}
+@keyframes dockIn{from{opacity:.2;scale:.5}65%{scale:1.13}}
+@keyframes headingIn{from{clip-path:inset(0 0 100%);translate:0 6px}to{clip-path:inset(0)}}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduced) :is(.hero,.summary,.social,.empty){transition:transform .35s cubic-bezier(.2,.8,.25,1),box-shadow .3s,border-color .22s}
+ body:not(.reduced) :is(.arrived,#badges .empty:not([hidden])){animation:cardIn .38s cubic-bezier(.2,.8,.25,1) backwards}
+ body:not(.reduced) :is(.social.arrived,#badges .empty:nth-child(2)){animation-delay:65ms}
+ body:not(.reduced) .intro h1{animation:headingIn .42s cubic-bezier(.2,.7,.3,1)}
+ body:not(.reduced) nav a[aria-current] svg{animation:dockIn .3s ease-out}
+ body:not(.reduced) :is(.summary:focus-visible,.social:focus-within,.hero:focus-within){border-color:#86b5f898;box-shadow:0 0 0 3px #739fe315}
+ body:not(.reduced) .summary:active,body:not(.reduced) .social:has(button:active){transform:scale(.982)}
+ body:not(.reduced) .medal{position:relative}
+ body:not(.reduced) .medal::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(112deg,transparent 42%,#c6e4ff40,transparent 58%) 130% 0/320% 100%}
+ body:not(.reduced) .summary:is(:hover,:focus-visible,:active) .medal::after{animation:glint .8s ease-out}
+ body:not(.reduced) :is(.label span,.empty svg,.action){transition:transform .22s ease-out,background-color .2s}
+ body:not(.reduced) .summary:is(:hover,:focus-visible) .label span{transform:translate(3px,-3px)}
+ body:not(.reduced) .tabs button[aria-pressed=true]{animation:pop .18s ease-out}
+ body:not(.reduced) .guest svg{transition:transform .28s}
+ body:not(.reduced):has(dialog[open]) .guest svg{transform:scale(1.12)}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ body:not(.reduced) :is(.hero,.summary,.social,.empty)::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(260px circle at var(--light-x,50%) var(--light-y,50%),#82b7ff20,transparent);opacity:0;transition:opacity .25s}
+ body:not(.reduced) .tracking::before{opacity:1}
+ body:not(.reduced) .tracking:not(:active){transform:perspective(1300px) translateY(-2px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));border-color:#84b1f760;box-shadow:0 12px 30px #0003;transition-duration:.13s}
+ body:not(.reduced) .magnetic:not(:active){transform:translate(var(--pull-x),var(--pull-y))}
+ body:not(.reduced) .empty.tracking svg{transform:rotate(-8deg) scale(1.09)}
 }
