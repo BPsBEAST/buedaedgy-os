@@ -102,7 +102,7 @@ function render(){
  find('#alias').value=member?.name||(session?'':read('name'))||'';
  find('#alias').required=!!member;
  find('#alias').disabled=!!session&&!member;
- find('#avatar').value=member?.icon||'◆';
+ find('#profile form').elements.icon.value=member?.icon||'◆';
  find('#invites').checked=!!member?.invites;
  find('#shareStats').checked=!!member?.shareStats;
  find('#sounds').checked=read('sounds')==='true';
@@ -218,6 +218,8 @@ function notify(text){
  toastTimer=setTimeout(()=>toast.classList.remove('visible'),3200);
 }
 function tab(id){
+ const surface=find(id==='profile'?'.profileScroll':'#'+id);
+ surface.scrollTop=0;
  if(id!=='account'){find('#auth').reset();clearAccountForms()}
  for(const button of prefs.querySelectorAll('[data-tab]')){
   const active=button.dataset.tab===id;
@@ -244,7 +246,7 @@ find('#profile form').onsubmit=e=>{
   if(session){
    if(!member||!name)return message('Sincroniza a conta e preenche o nome.');
    try{await savePhoto()}catch{return message('Não foi possível guardar a foto. Verifica a ligação e tenta novamente.')}
-   await sync('save',{name,icon:find('#avatar').value,invites:find('#invites').checked,shareStats:find('#shareStats').checked,online:find('#shareOnline').checked});
+   await sync('save',{name,icon:find('#profile form').elements.icon.value,invites:find('#invites').checked,shareStats:find('#shareStats').checked,online:find('#shareOnline').checked});
   }else{save('name',name);apply(name,find('#reduce').checked)}
   prefs.close();
   if(!find('#toast').classList.contains('visible'))notify('Preferências guardadas');
