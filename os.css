@@ -232,3 +232,8 @@ progress::-webkit-progress-value{background:linear-gradient(90deg,#4679ca,#b7d6f
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
  body:not(.reduced) button:not(:disabled):hover:not(:active){transform:translateY(-2px);box-shadow:0 4px 15px #3266b538,inset 0 0 0 1px #91bcff66}
 }
+
+header .brandDot{font:inherit;color:#729bdf}
+.keepSession{margin-top:12px}
+#resetHint{font-size:13px}
+#forgot:disabled{opacity:.68;cursor:wait}
