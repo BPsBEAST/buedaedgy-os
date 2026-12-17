@@ -265,7 +265,7 @@ header .brandDot{font:inherit;color:#729bdf}
  .home.collapsed #panel{visibility:hidden;opacity:0;pointer-events:none;transform:translateX(20px)}
 }
 @media(min-width:1051px) and (prefers-reduced-motion:no-preference){
- .home:not(.reduced) .layout{transition:grid-template-columns .32s cubic-bezier(.22,.75,.22,1),column-gap .32s ease}
+
  .home:not(.reduced) #panel{transition:opacity .2s ease-out .1s,transform .28s ease-out .04s,visibility 0s}
  .home.collapsed:not(.reduced) #panel{transition:opacity .15s,transform .2s ease-in,visibility 0s .2s}
 }
@@ -274,3 +274,13 @@ header .brandDot{font:inherit;color:#729bdf}
 #auth input:not([type=checkbox]){margin:5px 0 10px}
 #auth .buttons{margin-top:12px}
 #auth .keepSession{margin-top:6px}
+
+@media(min-width:741px) and (prefers-reduced-motion:no-preference){
+ body:not(.reduced){--resize:.36s cubic-bezier(.22,.75,.22,1)}
+ body:not(.reduced) .layout{transition:margin-left var(--resize),grid-template-columns var(--resize),column-gap var(--resize)}
+ body:not(.reduced) nav{transition:left var(--resize)}
+ body:not(.reduced) nav a{position:relative;transition:width var(--resize),height var(--resize),background .2s}
+ body:not(.reduced) nav svg{position:absolute;left:16px;transition:left var(--resize),transform .2s}
+ body.expanded:not(.reduced) nav svg{left:22px}
+ body.expanded:not(.reduced) nav span{margin-left:38px;animation:rise .18s .13s backwards}
+}
