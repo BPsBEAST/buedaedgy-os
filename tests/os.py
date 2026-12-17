@@ -28,6 +28,13 @@ with sync_playwright() as pw:
   p.route('https://*.supabase.co/**',mock)
   p.goto('http://127.0.0.1:%s/'%server.server_port)
   p.evaluate('navigator.serviceWorker.ready.then(()=>true)')
+  if width>1050:
+   p.click('#toggle')
+   p.wait_for_timeout(360)
+   assert p.locator('#panel').evaluate("e=>getComputedStyle(e).visibility==='hidden'")
+   p.click('#toggle')
+   p.wait_for_timeout(360)
+   assert p.locator('#panel').evaluate("e=>getComputedStyle(e).opacity==='1'")
   if width>740:
    for label in ['Início','Biblioteca','Conquistas']:
     link=p.locator('nav').get_by_role('link',name=label,exact=True)
@@ -44,7 +51,13 @@ with sync_playwright() as pw:
   assert p.is_visible('#noBadges')
   p.click('[data-filter=no]')
   assert p.locator('#badges .empty:visible').count()==2
-  p.click('.guest');p.click('[data-tab=account]')
+  p.click('.guest')
+  boxes=[]
+  for key in ['profile','friends','account']:
+   p.click('[data-tab='+key+']')
+   p.wait_for_timeout(250)
+   boxes.append(p.locator('#settings').bounding_box())
+  assert boxes[0]==boxes[1]==boxes[2]
   for action in ['signup','login']:
    p.fill('#email','demo@example.org');p.fill('#password','simulated-password')
    p.check('#reveal')
