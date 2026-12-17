@@ -1,0 +1,33 @@
+begin;
+do $$ declare a uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); x jsonb;begin
+ insert into auth.users(id) values(a),(b);
+ insert into public.be_profiles(user_id) values(a),(b);
+ insert into be_internal.members(id) values(a),(b);
+ if a=b or a is null then raise exception 'need_profiles';end if;
+ insert into be_internal.links(sender,recipient,accepted) select a,b,true where not exists(select from be_internal.links where a in(sender,recipient) and b in(sender,recipient));
+ update be_internal.links set accepted=true where a in(sender,recipient) and b in(sender,recipient);
+ update be_internal.members set invites=true,lobby_action=null where id in(a,b);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'is_anonymous',false)::text,true);
+ x:=public.be_party('invite',jsonb_build_object('person',b));
+ if x#>>'{room,pin}' is null then raise exception 'invite failed';end if;
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',b,'is_anonymous',false)::text,true);
+ if public.be_party() ->> 'room' is not null then raise exception 'leak';end if;
+ x:=public.be_party('join',jsonb_build_object('pin',x#>>'{room,pin}'));
+ if jsonb_array_length(x#>'{room,names}') is distinct from 2 then raise exception 'join failed';end if;
+ if public.be_dashboard()->>'cover' is null then raise exception 'dashboard';end if;
+ perform public.be_party('leave');
+ update be_internal.members set show_online=true where id=b;
+ insert into public.be_games(slug,title,released) values('qa-'||a,'QA',true);
+ perform public.be_playing('qa-'||a);
+ if (select playing from public.be_presence where member_id=b) is distinct from 'QA' then raise exception 'presence';end if;
+ insert into be_internal.matches(player,game,match_id,result) values(b,'qa-'||a,gen_random_uuid(),'OK');
+ if public.be_party()#>>'{history,0,result}' is distinct from 'OK' then raise exception 'history';end if;
+ perform public.be_pulse();
+ if (select playing from public.be_presence where member_id=b) is not null then raise exception 'clear';end if;
+ begin
+  perform public.be_playing('not-released');
+  raise exception 'unreleased accepted';
+ exception when others then if sqlerrm<>'not_released' then raise;end if;end;
+ if length(public.be_push_device())<>87 then raise exception 'missing VAPID';end if;
+ end$$;
+rollback;
