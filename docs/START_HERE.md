@@ -29,3 +29,5 @@ Sessão no separador por defeito, persistência opcional neste navegador com ren
 PWA v8. Ponto da marca em azul safira. Nomes originais no catálogo, com Exploding Kittens e Código Secreto planeados. Identificadores técnicos preservados. Sem jogos publicados.
 
 PWA v9. Segurança e recuperação revistas em 17/12. Consultar docs/SECURITY.md. Migração harden_os_private_tables_and_account_policies aplicada, não repetir. Testes SQL com rollback e Chromium com respostas simuladas passaram. Não foi enviado email real. Validar URL de retorno e entrega, proteção contra palavras-passe comprometidas e avisos legados no painel Supabase.
+
+PWA v10. Preferências com dimensões iguais nos três separadores e scroll interno. Painel de atividade com transição em desktop, respeitando movimento reduzido. Chromium local, sete dimensões para a janela e três larguras para a transição, testes de navegação e conta simulada passaram. Revalidar em dispositivo físico com fonte e imagem de produção.
