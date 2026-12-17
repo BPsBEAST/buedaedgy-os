@@ -1,5 +1,5 @@
 # Segurança • proposta de validação
-Estado de todos os pontos abaixo — por verificar. Em cada release registar aplicável, resultado, evidência, versão e pendências. Justificar exclusões. Um jogo local herda as proteções do OS quando usa serviços comuns.
+Consultar os resultados parciais no fim deste ficheiro. Em cada release registar aplicável, resultado, evidência, versão e pendências. Justificar exclusões. Um jogo local herda as proteções do OS quando usa serviços comuns.
 
 | Ponto da imagem | Onde aplicar e como verificar |
 |---|---|
@@ -30,3 +30,9 @@ Estado de todos os pontos abaixo — por verificar. Em cada release registar apl
 - Na troca de conta, limpar dados privados em cache. Um módulo no mesmo contexto JavaScript partilha permissões do OS. Rever a origem e a versão do código antes de integrar. Isolar módulos que não possam receber essa confiança.
 
 Referências OWASP — [REST](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html), [uploads](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html), [WebSockets](https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html).
+
+## 17/12/2026 · OS v9
+RLS ativa nas sete tabelas do OS. Sem escrita direta por authenticated. be_internal sem acesso do cliente. Políticas de leitura dos dados pessoais por conta permanente e leitura de jogos publicados por guest. Função be_dashboard com privilégios elevados, search_path vazio, validação do utilizador e concessão a authenticated. Não abrir a anon. Testados com rollback o isolamento dos perfis das duas contas e a rejeição de sessões anónimas. Verificar os privilégios novamente após cada migração.
+CSP via meta limita scripts, rede, frames e formulários. Ao editar o script inline recalcular SHA-256 do texto exato entre as tags e atualizar a CSP. Configurar frame-ancestors e outros cabeçalhos no alojamento, não por meta. Apenas recursos públicos na cache. Reavaliar confiança em módulos da mesma origem.
+Recuperação PKCE no mesmo navegador, 60 s de espera local, 10 minutos para definir a nova palavra-passe após a troca. O limite local não substitui os limites de Auth no servidor. Verificar URL de retorno HTTPS exata e entrega de email. Após alteração pede revogação global das sessões da identidade EDGY partilhada. Tokens de acesso já emitidos podem durar até expirar.
+Pendentes no projeto partilhado — proteção contra palavras-passe comprometidas desligada, revisão de políticas legadas e funções SECURITY DEFINER, configuração SMTP e limites de Auth. As tabelas privadas sem política são intencionais. Os alertas sobre o backup não demonstram exposição, o papel authenticated não tem acesso ao esquema nem leitura direta das tabelas. Não alterar o Gym Logger sem revisão separada.
