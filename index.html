@@ -6,7 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08090b">
 <title>Início · buedaedgy.</title>
-<link rel="stylesheet" href="os.css?v=20261217-05">
+<link rel="preload" href="./fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="os.css?v=20261217-06">
 <link rel="manifest" href="./app.webmanifest">
 <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
@@ -44,30 +45,31 @@
 </dialog>
 <dialog id="settings" aria-labelledby="prefsTitle">
  <div class="row"><h2 id="prefsTitle">Preferências</h2><button id="cancel" aria-label="Fechar">×</button></div>
-<div class="tabs"><button data-tab="profile">Perfil</button><button data-tab="account">Conta</button><button data-tab="friends">Amigos <span id="pending" hidden></span></button></div>
-<div id="profile"><form>
+<div class="tabs"><button data-tab="profile"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>Perfil</button><button data-tab="account"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg>Conta</button><button data-tab="friends"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4q6 4 0 8M18 15q4 2 4 6"/></svg>Amigos <span id="pending" hidden></span></button></div>
+<div id="profile"><form><div class="profileScroll">
   <div id="identityCard" hidden>
  <div class="portrait"><img id="photo" hidden alt="Foto de perfil"><span id="symbol"></span></div>
  <div><strong id="playerName"></strong><small id="joined"></small></div>
  <div id="stats"></div><div class="level" id="levelProfile"></div></div>
  <p id="mode">Modo convidado · Apenas neste navegador</p>
-  <label for="alias">Nome a apresentar</label>
+  <label for="alias" class="caption">Nome a apresentar</label>
   <input id="alias" maxlength="24" placeholder="Convidado" autocomplete="off">
   <div id="personal" hidden>
  <div class="photoActions"><input hidden type="file" id="filePhoto" accept="image/jpeg,image/png,image/webp">
  <button type="button" id="pickPhoto">Escolher foto</button><button type="button" id="deletePhoto" hidden>Remover</button></div>
- <p id="photoHint">Foto visível para ti e para os teus amigos. Guarda para aplicar.</p>
- <label>Símbolo<select id="avatar"><option>◆</option><option>★</option><option>♛</option><option>⚡</option><option>☾</option><option>♠</option></select></label>
-  <label class="motion presence"><input type="checkbox" id="shareStats">Partilhar nível, XP, conquistas e total de jogos com amigos</label>
- <label class="motion presence"><input type="checkbox" id="shareOnline">Mostrar quando estou online aos amigos</label>
+ <p id="photoHint">Visível apenas para ti e para os teus amigos.</p>
+ <fieldset id="avatar"><legend class="caption">Símbolo</legend><label><input type="radio" name="icon" value="◆" aria-label="Diamante" checked><span>◆</span></label><label><input type="radio" name="icon" value="★" aria-label="Estrela"><span>★</span></label><label><input type="radio" name="icon" value="♛" aria-label="Coroa"><span>♛</span></label><label><input type="radio" name="icon" value="⚡" aria-label="Raio"><span>⚡</span></label><label><input type="radio" name="icon" value="☾" aria-label="Lua"><span>☾</span></label><label><input type="radio" name="icon" value="♠" aria-label="Espadas"><span>♠</span></label></fieldset>
+ <h3 class="caption">Privacidade</h3><div class="settingGroup">
+  <label class="motion presence"><input type="checkbox" id="shareStats">Mostrar estatísticas aos amigos</label>
+ <label class="motion presence"><input type="checkbox" id="shareOnline">Mostrar estado online aos amigos</label>
  <label class="motion"><input type="checkbox" id="invites"> Aceitar pedidos de amizade</label>
-  <p>Quem trocar pedidos contigo vê o teu nome e avatar.</p></div>
+  </div><p>Nos pedidos de amizade aparecem o nome e o símbolo.</p></div>
+  <h3 class="caption">Experiência</h3><div class="settingGroup">
   <label class="motion"><input type="checkbox" id="reduce"> Reduzir animações</label>
  <label class="motion fx"><input type="checkbox" id="sounds">Sons da interface</label>
- <label class="motion fx" id="vibrateRow"><input type="checkbox" id="vibrate">Vibração ao tocar</label>
-  <div class="buttons"><button>Guardar</button></div>
- </form>
-<details><summary>Instalar aplicação</summary><p>No iPhone, abre no Safari e escolhe Partilhar → Adicionar ao ecrã principal. No Android ou computador, procura Instalar no menu do navegador.</p><button id="install" hidden>Instalar agora</button></details>
+ <label class="motion fx" id="vibrateRow"><input type="checkbox" id="vibrate">Vibração ao tocar</label></div>
+
+<details><summary>Instalar aplicação</summary><p>No iPhone, abre no Safari e escolhe Partilhar → Adicionar ao ecrã principal. No Android ou computador, procura Instalar no menu do navegador.</p><button id="install" type="button" hidden>Instalar agora</button></details></div><div class="buttons"><button>Guardar alterações</button></div></form>
  </div>
  <div id="account" hidden>
  <form id="auth"><p>Usa a tua conta EDGY ou cria uma conta opcional.</p>
@@ -81,7 +83,7 @@
  <label>Nova palavra-passe<input type="password" id="newPassword" minlength="12" required autocomplete="new-password" placeholder="Pelo menos 12 caracteres"></label>
  <label>Confirmar palavra-passe<input type="password" id="confirmPassword" minlength="12" required autocomplete="new-password"></label>
  <button>Guardar palavra-passe</button><button type="button" id="cancelReset">Cancelar</button></form>
- <div id="session" hidden><p id="identity"></p><button id="sync">Sincronizar</button><button id="logout">Terminar sessão</button>
+ <div id="session" hidden><div class="userMail"><small>Conta EDGY</small><p id="identity"></p></div><div class="accountActions"><button id="sync">Sincronizar</button><button id="logout">Terminar sessão</button></div><h3 class="caption">Segurança</h3>
  <details><summary>Alterar email</summary><form id="editEmail">
  <p>Esta alteração aplica-se à conta EDGY partilhada.</p>
  <label>Novo email<input type="email" required autocomplete="email" id="nextEmail"></label>
@@ -146,5 +148,5 @@ function show(){
 }
 window.addEventListener('hashchange',show);show();
 </script>
-<script src="./community.js?v=10"></script>
+<script src="./community.js?v=11"></script>
 </body></html>
