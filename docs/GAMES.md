@@ -1,7 +1,7 @@
 # Catálogo de jogos planeados
 Usar os nomes escolhidos pelo Pinto. Os identificadores técnicos mantêm-se estáveis.
 
-| Jogo | Slug de repositório | Modo previsto | Estado inicial |
+| Jogo | Slug de repositório | Modo previsto | Estado e destino atual |
 |---|---|---|---|
 | Cartas Contra Tugas | cartas-contra-tugas | party online, 3+ | planeado |
 | EDGY Alibi | alibi | co-op local, 2 | legado a auditar |
@@ -26,7 +26,9 @@ Usar os nomes escolhidos pelo Pinto. Os identificadores técnicos mantêm-se est
 | Exploding Kittens | exploding-kittens | cartas, 2–5 jogadores | planeado |
 | Código Secreto | codigo-secreto | palavras e pistas por equipas | planeado |
 
-Todos os repositórios de jogos usam prefixo `buedaedgy-`. Não marcar nenhum como pronto enquanto não existir teste/verificação. Confirmar regras, arte e modos antes do desenvolvimento de cada jogo.
+Nenhum jogo integrado. Uma linha sem link de destino indica que ainda não foi confirmado um repo novo. Os legados listados abaixo são referências separadas. Quando o destino for confirmado, manter na última coluna o link real, a branch, o estado, a versão integrada ou «nenhuma» e o link para STATUS.md. Detalhes de implementação ficam no jogo.
+
+Os nomes previstos para novos repositórios de jogos usam o prefixo `buedaedgy-`. Não marcar nenhum como pronto enquanto não existir teste/verificação. Confirmar regras, arte e modos antes do desenvolvimento de cada jogo.
 
 ## Origens verificadas por listagem
 - BPsBEAST/edgy-game-hub (master): fonte de migração do hub.
