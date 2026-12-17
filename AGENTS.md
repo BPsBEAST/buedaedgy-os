@@ -1,6 +1,6 @@
 # Retomar a buedaedgy.
-1. Ler docs/START_HERE.md. A base inicial já existe. Desenvolver primeiro o OS por passos pedidos pelo Pinto. Criar cada jogo ou app no respetivo repo. Integrar no OS apenas versões finais quando o Pinto pedir. Sem prévias, cartões ou imagens de jogos em desenvolvimento. Não antecipar funcionalidades ou tabelas.
-2. Para um jogo, consultar só a linha em docs/GAMES.md. Confirmar o destino real e as permissões. No repo do jogo ler AGENTS.md, STATUS.md, branch e alterações relevantes. Um nome planeado não confirma a criação do repo.
-3. Ler apenas os documentos do tema em causa. O arquivo guarda ideias antigas, incluindo paletas substituídas. As decisões atuais estão em START_HERE.md. Se a implementação divergir, apontar a diferença.
-4. Respeitar o âmbito acordado. Não acrescentar modos ou minijogos por iniciativa própria. Preservar repositórios e dados legados.
-5. No fim, registar mudanças, testes realizados ou pendentes, bloqueios e próxima ação. Atualizar STATUS.md no jogo e a linha central quando mudar a versão, prioridade ou integração. Registar decisões aprovadas no OS. Indicar qualquer sincronização pendente. Nunca guardar segredos.
+1. Ler docs/START_HERE.md e confirmar a branch e o estado atual do código antes de alterar ficheiros. O histórico é opcional.
+2. Interface comum → BPsBEAST/buedaedgy-os-menu. Aplicação completa, serviços, registo central e integração → BPsBEAST/buedaedgy-os. Jogo → confirmar a entrada em docs/GAMES.md e o repositório real. Ler AGENTS.md e STATUS.md do destino. Não presumir que o repo existe pelo nome.
+3. Ler apenas os documentos necessários indicados no resumo. Seguir docs/WORKFLOW.md nas passagens entre repos. Português de Portugal. Preservar trabalho existente, privacidade e dados legados. Não criar funcionalidades ou tabelas fora do pedido.
+4. Apenas versões finais testadas e aprovadas pelo Pinto entram no OS. Nunca colocar módulos, capas de jogos em desenvolvimento ou prévias no menu. Corrigir jogos na origem. Não publicar nem alterar produção por rotina.
+5. Ao terminar, registar versão, revisão verificada, alterações, testes reais e simulados, pendências, bloqueios e próxima ação no STATUS.md do módulo. Atualizar o resumo central se mudar o OS e a entrada em GAMES.md se mudar o estado, destino ou integração do jogo. Nunca guardar segredos ou dados pessoais nos registos.
