@@ -5,7 +5,7 @@ import os,base64
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM'))
  for width in [320,390,1440]:
-  p=b.new_page(viewport=dict(width=width,height=820))
+  p=b.new_page(is_mobile=True,has_touch=True,viewport=dict(width=width,height=820))
   p.set_default_timeout(4000)
   p.add_init_script("""window.WebSocket=class{
    constructor(){window.ws=this;this.readyState=1;setTimeout(()=>this.onopen(),10)}
@@ -45,7 +45,7 @@ with sync_playwright() as pw:
    route.fulfill(json=data,headers=headers)
   p.route('https://*.supabase.co/**',respond)
   p.goto(Path('index.html').resolve().as_uri())
-  p.click('.guest');p.click('[data-tab=account]')
+  p.tap('#dockProfile' if width<741 else '.guest');p.click('[data-tab=account]')
   p.fill('#email','test@example.org');p.fill('#password','simulated-password');p.click('[value=login]')
   p.wait_for_selector('#personal:visible')
   assert not p.is_checked('#sounds') and not p.is_checked('#vibrate')
@@ -59,7 +59,8 @@ with sync_playwright() as pw:
   p.evaluate("""()=>ws.onmessage({data:JSON.stringify({event:'postgres_changes',payload:{data:{record:{recipient:'me'}}}})})""")
   p.wait_for_selector('#unread:visible')
   assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
-  p.click('#bell');p.wait_for_timeout(300)
+  p.tap('.guest');p.wait_for_selector('#settings');p.tap('#cancel');p.tap('#bell');p.wait_for_timeout(300)
+  assert p.evaluate("visualViewport.scale")==1
   assert 'Nova' in p.inner_text('#notices')
   p.click('#markRead');p.wait_for_selector('#markRead',state='hidden')
   p.click('#notices button')
