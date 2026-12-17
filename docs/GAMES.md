@@ -39,3 +39,16 @@ A existência dos repositórios está confirmada; maturidade, build, funcionalid
 
 ## Próxima ação por jogo
 Para legados, verificar branch, build, dados e assets antes de migrar. Para planeados, aprovar regras e modo mínimo. Nenhuma versão nova integrada. Prefixos de destino provisórios. Quando existir repo, acrescentar caminho real, revisão verificada, versão integrada e próxima tarefa à linha correspondente.
+
+## Ordem sugerida por dificuldade
+Estimativa para os modos do catálogo, considerando regras, conteúdo, sincronização e testes em telemóvel. Rever após auditar os legados e definir as regras de Barricade. A escolha do primeiro jogo continua em aberto.
+
+| Ordem | Dificuldade | Jogos do mais fácil ao mais difícil |
+|---|---|---|
+| 1–4 | Baixa | Wordle, Impostor, Quiz, Cartas Contra Tugas |
+| 5–9 | Moderada | Batalha Naval, Damas, Código Secreto, Stop, Barricade |
+| 10–14 | Intermédia | EDGY Alibi, UNO, Sueca, Jetpack Joyride, Crossy Road |
+| 15–19 | Alta | Contexto, Sketch, Exploding Kittens, Xadrez, Poker |
+| 20–22 | Muito alta | Bilhar, EDGY Prison, EDGY Underground |
+
+Wordle permite validar o ciclo de jogo a solo. Impostor é o primeiro candidato para testar salas, convites e informação privada entre jogadores.
