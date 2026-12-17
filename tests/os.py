@@ -122,3 +122,72 @@ with sync_playwright() as pw:
   p.emulate_media(reduced_motion='reduce')
   assert p.locator(target).evaluate("e=>getComputedStyle(e,'::after').animationName==='none'")
   print('passed',touch)
+
+# Session and recovery tests on an isolated local origin with simulated Auth.
+server=ThreadingHTTPServer(('127.0.0.1',0),SimpleHTTPRequestHandler)
+Thread(target=server.serve_forever,daemon=True).start()
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM'))
+ ctx=b.new_context(viewport=dict(width=390,height=844),service_workers='block')
+ ctx.set_default_timeout(4000)
+ root='http://127.0.0.1:%s/'%server.server_port
+ calls=[]
+ def auth_mock(route):
+  req=route.request
+  calls.append(req.url)
+  data=dict(access_token='test',refresh_token='refresh',user=dict(email='test@example.org'))
+  if '/rpc/' in req.url:
+   if len([c for c in calls if '/rpc/' in c])==2:
+    route.fulfill(status=401,json={},headers={'Access-Control-Allow-Origin':'*'})
+    return
+   data=dict(name='Player',xp=0,badges=[False,False],icon='◆',invites=False,code='1234567890123456',friends=[])
+  if 'recover?' in req.url:
+   assert len(req.post_data_json['code_challenge'])==43
+   data={}
+  if 'grant_type=pkce' in req.url:
+   assert req.post_data_json['auth_code']=='demo'
+   assert len(req.post_data_json['code_verifier'])==43
+  if req.url.endswith('/user'):
+   assert req.method=='PUT' and req.headers['authorization']=='Bearer test'
+  route.fulfill(json=data,headers={'Access-Control-Allow-Origin':'*'})
+ ctx.route('https://*.supabase.co/**',auth_mock)
+ def new_page(url):
+  p=ctx.new_page()
+  p.on('pageerror',lambda e: print(e))
+  p.goto(url)
+  return p
+ p=new_page(root)
+ p.click('.guest');p.click('[data-tab=account]')
+ p.fill('#email','test@example.org');p.fill('#password','simulated-password')
+ p.check('#keep');p.click('[value=login]');p.wait_for_selector('#personal:visible')
+ p.close()
+ p=new_page(root)
+ p.wait_for_function("document.querySelector('#nickname').textContent==='Player'")
+ assert any('grant_type=refresh_token' in c for c in calls)
+ p.click('.guest');p.click('[data-tab=account]');p.click('#logout')
+ p.wait_for_selector('#auth:visible')
+ assert p.evaluate("!localStorage.getItem('be.session')&&!sessionStorage.getItem('be.session')")
+ p.fill('#email','test@example.org');p.click('#forgot')
+ p.wait_for_function("document.querySelector('#feedback').textContent.includes('receberás')")
+ p=new_page(root+'?code=demo')
+ p.wait_for_selector('#resetForm:visible')
+ assert p.url==root
+ p.fill('#newPassword','simulated-password');p.fill('#confirmPassword','different-password')
+ p.click('#resetForm button')
+ assert 'coincidem' in p.inner_text('#feedback')
+ p.fill('#confirmPassword','simulated-password');p.click('#resetForm button')
+ p.wait_for_selector('#auth:visible')
+ assert any(c.endswith('/user') for c in calls)
+ p=new_page(root+'?code=demo')
+ p.wait_for_function("document.querySelector('#feedback').textContent.includes('inválido')")
+ assert not p.is_visible('#resetForm')
+ entry=dict(gameId='test-only',title='Test',version='1.0.0',approved=True,status='final')
+ p.evaluate('item=>mountLibrary([{...item,approved:false},{...item,status:"beta"},{...item,gameId:"../invalid"}])',entry)
+ assert not p.locator('[data-release]').count()
+ p.evaluate('item=>mountLibrary([item,item])',entry)
+ assert p.locator('[data-release]').get_attribute('href')=='./modules/test-only/1.0.0/index.html'
+ p.reload()
+ assert not p.locator('[data-release]').count()
+ print('library ok')
+ print('session, refresh, recovery and replay ok')
+server.shutdown()
