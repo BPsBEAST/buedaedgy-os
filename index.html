@@ -54,7 +54,13 @@
  <form id="auth"><p>Usa a tua conta EDGY ou cria uma conta opcional.</p>
  <label>Email<input type="email" required autocomplete="email" id="email"></label>
  <label>Palavra-passe<input type="password" required autocomplete="current-password" id="password"></label><label class="motion"><input type="checkbox" id="reveal">Mostrar palavra-passe</label>
+ <label class="motion" style="margin-top:12px"><input type="checkbox" id="keep">Manter sessão neste dispositivo</label>
+ <button type="button" id="forgot">Esqueci-me da palavra-passe</button>
  <p>Novas contas requerem pelo menos 12 caracteres.</p><div class="buttons"><button value="login">Entrar</button><button value="signup">Criar conta</button></div></form>
+ <form hidden id="resetForm"><p>Define uma nova palavra-passe para a tua conta EDGY.</p>
+ <label>Nova palavra-passe<input type="password" id="newPassword" minlength="12" required autocomplete="new-password" placeholder="Pelo menos 12 caracteres"></label>
+ <label>Confirmar palavra-passe<input type="password" id="confirmPassword" minlength="12" required autocomplete="new-password"></label>
+ <button>Guardar palavra-passe</button></form>
  <div id="session" hidden><p id="identity"></p><button id="sync">Sincronizar</button><button id="logout">Terminar sessão</button></div>
  </div>
  <div id="friends" hidden><p id="friendInfo"></p><div id="network" hidden>
@@ -109,5 +115,5 @@ function show(){
 }
 window.addEventListener('hashchange',show);show();
 </script>
-<script src="./community.js?v=5"></script>
+<script src="./community.js?v=6"></script>
 </body></html>
