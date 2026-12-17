@@ -1,12 +1,14 @@
-# buedaedgy.
+# buedaedgy. · Aplicação completa
 
-Interface inicial · 16 dezembro 2026
+**[Começar aqui](docs/START_HERE.md)** · [Jogos e dificuldade](docs/GAMES.md) · [Fluxo e testes](docs/WORKFLOW.md) · [Menu independente](https://github.com/BPsBEAST/buedaedgy-os-menu)
 
-Uma aplicação para jogar sozinho ou com amigos. Cada jogo tem desenvolvimento independente. O OS reúne catálogo, navegação e serviços comuns. Servir a raiz com `python -m http.server 8000` e abrir http://localhost:8000/ para pré-visualizar a navegação estática. Sem ligação a dados. [Ordem sugerida](docs/ORDER.md).
+Este é o repositório central da aplicação. Reúne interface, contas, serviços sociais e as versões finais dos jogos aprovados. A interface comum é desenvolvida no menu. Cada jogo tem repositório próprio.
 
-Começa pelo [resumo](docs/START_HERE.md) e pelas [decisões pendentes](docs/ROADMAP.md). Para um chat novo, usa o pedido seguinte.
+Para testar localmente executa `python -m http.server 8000 --bind 127.0.0.1` na raiz e abre http://127.0.0.1:8000/. O modo convidado permite explorar a interface. Ações com conta usam os serviços reais do projeto EDGY.
 
-> Lê AGENTS.md e docs/START_HERE.md no OS da buedaedgy. Para o jogo que te indicar, consulta a entrada em docs/GAMES.md e o estado no respetivo repositório. Distingue o que está planeado do que verificaste e atualiza o ponto de situação no fim.
+## Para outro chat
+
+> Lê AGENTS.md e docs/START_HERE.md em BPsBEAST/buedaedgy-os. Vou trabalhar em [nome]. Confirma o repositório e o estado atual, lê apenas os documentos necessários e atualiza o ponto de situação no fim.
 
 ## Índice
 - [APPS](docs/APPS.md)
