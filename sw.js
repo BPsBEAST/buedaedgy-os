@@ -1,5 +1,5 @@
 const prefix='buedaedgy-'+self.registration.scope+'-';
-const cacheName=prefix+'7';
+const cacheName=prefix+'8';
 const assets=['./','./index.html','./os.css?v=20261216-10','./community.js?v=6','./controller.webp','./fonts/space-grotesk-latin-wght-normal.woff2','./app.webmanifest','./icon-192.png','./icon-512.png','./favicon.ico','./apple-touch-icon.png','./maskable.png'].map(path=>new URL(path,self.registration.scope).href);
 self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(assets))));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
