@@ -146,7 +146,6 @@ dialog input:not([type=checkbox]),select{display:block;width:100%;min-width:0;ba
 #auth button:last-child{background:#ffffff09;color:#bdd2f6}
 #auth .buttons{gap:4px;justify-content:start}
 #auth button{font-size:14px;padding:0 10px}
-#cancel{font-size:23px}
 #feedback{color:#abcaff}
 #feedback:empty{display:none}
 #invite input{margin:10px 0}
@@ -335,7 +334,6 @@ header .brandDot{font:inherit;color:#729bdf}
 #settings{width:min(480px,94vw);padding:24px 26px;background:linear-gradient(155deg,#151b26,#0d1017 45%);border:1px solid #ffffff1f;box-shadow:0 24px 80px #0009}
 #settings[open]{height:min(704px,91dvh);max-height:91dvh}
 #settings .row h2{font-size:23px}
-#cancel{border-radius:50%;width:36px;height:36px;padding:0}
 #settings>.tabs{gap:4px;padding:4px;border:1px solid #ffffff0f;border-radius:16px;background:#080b11;margin:17px 0 20px}
 #settings>.tabs button{display:flex;align-items:center;justify-content:center;gap:7px;background:transparent;color:#9ea9b9;height:40px;font-size:14px}
 #settings>.tabs svg{width:17px;flex-shrink:0}
@@ -414,7 +412,6 @@ header .brandDot{font:inherit;color:#729bdf}
 #inbox[open]{display:flex;flex-direction:column;width:min(456px,94vw);padding:clamp(16px,5vw,24px);background:radial-gradient(ellipse at top left,#1a2941,transparent 58%),#0e121a;box-shadow:0 24px 80px #0009;overflow:hidden}
 #inbox>.row{flex:none}
 #inbox h2{font-size:22px;letter-spacing:-.04em}
-#closeInbox{width:44px;border-radius:50%}
 .inboxTools{min-height:48px;margin:2px 0 10px;font-size:13px;color:#a6bddc}
 #markRead{margin:0;background:transparent;color:#a8caff;font-size:13px;padding:0 3px}
 #notices{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#384966 transparent}
@@ -429,7 +426,7 @@ header .brandDot{font:inherit;color:#729bdf}
 #inboxStatus:empty{display:none}
 
 .hubTools{display:flex;gap:10px;margin:26px 0 16px}
-#quick,.hubTools button,#matchesQuick button,#upgrade button,#party button{border:1px solid #ffffff14;background:#151c28;color:#d9e8ff;font:600 14px 'Space Grotesk',sans-serif;border-radius:13px;width:auto;padding:0 15px;min-height:46px}
+#quick,.hubTools button,#matchesQuick button,#upgrade button,#party button:not(.closeDialog){border:1px solid #ffffff14;background:#151c28;color:#d9e8ff;font:600 14px 'Space Grotesk',sans-serif;border-radius:13px;width:auto;padding:0 15px;min-height:46px}
 #quick{min-width:0;flex:1;font-size:16px;background:#0e121a}
 #party{border:1px solid #ffffff15;background:linear-gradient(145deg,#172238,#10141c 52%);border-radius:20px;overflow-wrap:anywhere}
 #people div{padding:12px 0;border-top:1px solid #ffffff12;font-size:15px}
@@ -473,3 +470,8 @@ header .brandDot{font:inherit;color:#729bdf}
  body:not(.reduced) #biblioteca .empty:nth-child(2){animation-delay:65ms}
 }
 #biblioteca #quick:focus-visible,#biblioteca button:focus-visible{outline:2px solid #95bdff;outline-offset:2px}
+
+dialog button.closeDialog{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;margin:0;padding:0;border:1px solid transparent;border-radius:50%;background:#ffffff09;color:#bdd2f6}
+dialog button.closeDialog svg{width:18px;height:18px;stroke-width:2.25;pointer-events:none}
+dialog button.closeDialog:hover{background:#729bdf20;border-color:#729bdf66;color:#e3efff}
+dialog button.closeDialog:focus-visible{outline:2px solid #95bdff;outline-offset:2px}
