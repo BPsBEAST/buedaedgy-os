@@ -167,7 +167,7 @@ function render(){
  badge('À tua maneira','Guarda o teu perfil · 25 XP',member?.badges[0]);
  badge('Em boa companhia','Faz a primeira amizade · 50 XP',member?.badges[1]);
  for(const title of member?.games||[])badge(title,'Desbloqueada',true);
- filterBadges();
+ filterBadges();drawActivity();
 }
 const normalizeName=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 function searchFriends(){
@@ -247,6 +247,7 @@ find('#profile form').onsubmit=e=>{
   if(find('#reduce').checked)document.querySelectorAll('.burst').forEach(node=>node.remove());
   if(session){
    if(!member||!name)return message('Sincroniza a conta e preenche o nome.');
+   if(find('#cover').value!==(member.cover||'sapphire'))await rpc('be_party',{action:'cover',data:{value:find('#cover').value}});
    try{await savePhoto()}catch{return message('Não foi possível guardar a foto. Verifica a ligação e tenta novamente.')}
    await sync('save',{name,icon:find('#profile form').elements.icon.value,invites:find('#invites').checked,shareStats:find('#shareStats').checked,online:find('#shareOnline').checked});
   }else{save('name',name);apply(name,find('#reduce').checked)}
@@ -269,6 +270,7 @@ find('#auth').onsubmit=e=>{
 };
 find('#logout').onclick=()=>run(async()=>{
  const token=session.token;
+ await disablePush().catch(()=>{});
  remember(null);member=null;render();
  try{await post('/auth/v1/logout?scope=local',{},token);message('Sessão terminada.')}
  catch{message('Sessão removida deste separador. Não foi possível confirmar a revogação no servidor.')}
@@ -391,15 +393,19 @@ function startPresence(){
  const people=(member?.friends||[]).filter(f=>f.accepted&&f.id);
  const list=find('#onlineList');
  list.hidden=true;list.replaceChildren();
- const expiry=new Map();
+ const expiry=new Map(),playing=new Map();
+ function recordPresence(record){
+  expiry.set(record.member_id,Date.parse(record.active_until));playing.set(record.member_id,record.playing);
+ }
  function paint(){
   list.replaceChildren();
   for(const friend of people){
    const active=expiry.get(friend.id)>Date.now();
+   const activity=playing.get(friend.id)?'A jogar · '+playing.get(friend.id):friend.activity?'Em sala · '+friend.activity:'Online';
    const label=find('[data-person="'+friend.id+'"] p');
-   if(label){label.textContent=active?'Online':'Amigo';label.classList.toggle('online',active)}
+   if(label){label.textContent=active?activity:'Amigo';label.classList.toggle('online',active)}
    if(active){
-    const row=element('div',friend.name);row.className='online';list.append(row);
+    const row=element('div',friend.name+(activity==='Online'?'':' · '+activity));row.className='online';list.append(row);
    }
   }
   list.hidden=!list.childElementCount;
@@ -428,7 +434,7 @@ function startPresence(){
    if(packet.event==='postgres_changes'){
     const record=packet.payload?.data?.record;
     if(record?.recipient===member?.self){queueUpdate();return}
-    if(record?.member_id){expiry.set(record.member_id,Date.parse(record.active_until));paint()}
+    if(record?.member_id){recordPresence(record);paint()}
    }
   };
  }
@@ -439,11 +445,11 @@ function startPresence(){
    if(!people.length)return;
    if(member.online)await privateRequest('/rest/v1/rpc/be_pulse',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
    if(stopped)return;
-   const response=await privateRequest('/rest/v1/be_presence?select=member_id,active_until');
+   const response=await privateRequest('/rest/v1/be_presence?select=member_id,active_until,playing');
    const records=await response.json();
    if(stopped)return;
    expiry.clear();
-   for(const record of records)expiry.set(record.member_id,Date.parse(record.active_until));
+   for(const record of records)recordPresence(record);
    paint();connect();
   }catch{if(!stopped)paint()}
  }
@@ -477,6 +483,7 @@ function friendProfile(row,friend){
   button.textContent=card.hidden?'Ver perfil':'Fechar perfil';
   button.setAttribute('aria-expanded',String(!card.hidden));
   if(card.hidden)return;
+  card.dataset.cover=friend.cover||'sapphire';
   card.replaceChildren(element('strong',friend.icon+' '+friend.name));
   if(friend.photo){
    const img=element('img','');img.className='face';img.alt='';
@@ -488,6 +495,7 @@ function friendProfile(row,friend){
    drawLevel(level,stats.xp);
    card.append(element('p',stats.xp+' XP · '+stats.earned+' conquistas · '+stats.played+' jogos'),level);
   }else card.append(element('p','Estatísticas privadas'));
+  card.append(makeButton('Convidar para a sala',()=>openParty('invite',{person:friend.id})));
  };
  row.append(button,card);
 }
@@ -507,7 +515,7 @@ function drawInbox(){
  for(const n of notices){
   const friend=member.friends?.find(f=>f.token===n.link);
   const name=friend?.name||'Um jogador';
-  const labels={invite:name+' enviou-te um pedido de amizade.',accepted:name+' aceitou o teu pedido.',friendship:'Agora és amigo de '+name+'.',profile:'À tua maneira · Perfil personalizado · +25 XP'};
+  const labels={room:n.host?n.host+' convidou-te para uma sala.':'Convite de sala expirado.',invite:name+' enviou-te um pedido de amizade.',accepted:name+' aceitou o teu pedido.',friendship:'Agora és amigo de '+name+'.',profile:'À tua maneira · Perfil personalizado · +25 XP'};
   const item=element('article',labels[n.kind]||'Atividade na conta');
   const badge=element('span','');
   badge.className='noticeIcon';
@@ -516,6 +524,7 @@ function drawInbox(){
   item.prepend(badge);
   if(!n.seen)item.className='fresh';
   item.append(element('time',new Date(n.at).toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'short'})));
+  if(n.kind==='room'&&n.host)item.append(makeButton('Entrar na sala',()=>openParty('join',{room:n.link})));
   if(friend){
    const view=element('button',n.kind==='invite'?'Responder':'Ver amigos');
    view.onclick=()=>{inbox.close();openPrefs('friends')};
@@ -604,6 +613,7 @@ find('#logoutAll').onclick=()=>{
   return;
  }
  run(async()=>{
+  await disablePush().catch(()=>{});
   try{await post('/auth/v1/logout?scope=global',{},session.token)}
   catch(e){if(e.status!==401)throw e;await renew();await post('/auth/v1/logout?scope=global',{},session.token)}
   clearAccountForms();remember(null);member=null;render();message('Sessões terminadas.');
@@ -708,6 +718,196 @@ find('#resetForm').onsubmit=e=>{
   await post('/auth/v1/logout?scope=global',{},token).catch(()=>message('Palavra-passe alterada. Não foi possível confirmar a revogação das outras sessões.'));
  });
 };
+
+// Rooms and player activity
+const party=find('#party'), partyMsg=find('#partyMsg');
+let roomState=null,revision=0,partyTimer,waitingInbox=new URL(location.href).searchParams.has('inbox');
+if(waitingInbox)history.replaceState(null,'',location.pathname+location.hash);
+function makeButton(label,action){
+ const button=element('button',label);
+ button.type='button';button.onclick=action;return button;
+}
+async function rpc(name,args){
+ const call=()=>post('/rest/v1/rpc/'+name,args,session.token);
+ try{return await call()}catch(e){if(e.status!==401)throw e;await renew();return call()}
+}
+function quickSearch(){
+ const term=normalizeName(find('#quick').value);
+ const box=find('#matchesQuick');box.replaceChildren();
+ let hits=0;
+ for(const link of document.querySelectorAll('[data-release]')){
+  link.hidden=!normalizeName(link.firstChild.textContent).includes(term);if(!link.hidden)hits++;
+ }
+ if(!term)return;
+ for(const f of member?.friends||[]){
+  if(!f.accepted||!normalizeName(f.name).includes(term))continue;
+  hits++;
+  box.append(makeButton(f.icon+' '+f.name,()=>{
+   openPrefs('friends');find('#searchFriend').value=f.name;searchFriends();
+   find('[data-person="'+f.id+'"] button')?.click();
+  }));
+ }
+ if(!hits)box.append(element('p','Sem resultados.'));
+}
+find('#quick').oninput=quickSearch;
+document.addEventListener('keydown',e=>{
+ if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey||find('dialog[open]')||e.target.matches('input,textarea,select'))return;
+ e.preventDefault();location.hash='biblioteca';setTimeout(()=>find('#quick').focus(),60);
+});
+function drawActivity(){
+ const leaders=find('#leaders');
+ leaders.replaceChildren();
+ find('#activity').hidden=!member;
+ const cover=member?.cover||'sapphire';
+ find('#cover').value=cover;
+ find('#identityCard').dataset.cover=cover;
+ quickSearch();
+ if(!member){
+  revision++;roomState=null;party.close();find('#openParty').textContent='Salas';find('.recent .empty p').textContent='Ainda não jogaste nenhum jogo.';find('#pin').value='';find('#partyStart').hidden=true;find('#results').replaceChildren();find('#partyActive').hidden=true;return;
+ }
+ const rows=[{name:member.name+' (tu)',xp:member.xp},...(member.friends||[]).filter(f=>f.accepted&&f.stats).map(f=>({name:f.name,xp:f.stats.xp}))];
+ rows.sort((a,b)=>b.xp-a.xp||a.name.localeCompare(b.name,'pt'));
+ let rank=0;
+ rows.forEach((v,i)=>{
+  if(!i||rows[i-1].xp!==v.xp)rank=i+1;
+  const line=element('div',rank+'. '+v.name);line.className='row';line.append(element('strong',v.xp+' XP'));leaders.append(line);
+ });
+ leaders.append(element('p','Só aparecem amigos que partilham estatísticas.'));
+ if(waitingInbox){waitingInbox=false;find('#bell').click()}
+ if(member.self&&!party.open)partyCall();
+}
+find('#cover').onchange=e=>find('#identityCard').dataset.cover=e.target.value;
+function paintParty(data){
+ const r=data.room;
+ const results=find('#results');results.replaceChildren();
+ for(const h of data.history||[])results.append(element('p',h.title+' · '+h.result+' · '+new Date(h.finished).toLocaleDateString('pt-PT')));
+ if(!data.history?.length)results.append(element('p','Ainda não terminaste nenhuma partida.'));
+ const first=data.history?.[0];const recent=find('.recent .empty p');
+ if(recent)recent.textContent=first?first.title+' · '+first.result:'Ainda não jogaste nenhum jogo.';
+ for(const card of document.querySelectorAll('#badges .empty')){
+  if(data.rare?.includes(card.querySelector('strong').textContent.replace(/^✓ /,''))){
+   card.classList.add('rare');card.querySelector('p').textContent='Rara · até 10% dos jogadores';
+  }
+ }
+ find('#openParty').textContent=r?'A minha sala':'Salas';
+ find('#partyStart').hidden=!!r;find('#partyActive').hidden=!r;
+ if(!r)return;
+ find('#roomCode').textContent=r.pin;
+ find('#expiry').textContent=r.names.length+'/12 · Até às '+new Date(r.expires).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
+ find('#people').replaceChildren(...r.names.map((n,i)=>element('div',n+(i?'':' · Anfitrião'))));
+ find('#exitParty').textContent=r.owner?'Encerrar sala':'Sair da sala';
+ const bring=find('#bring');bring.replaceChildren();
+ if(r.owner){
+  const friends=(member.friends||[]).filter(f=>f.accepted);
+  if(friends.length)bring.append(element('h3','Convidar amigos'));
+  for(const f of friends)bring.append(makeButton(f.icon+' '+f.name,()=>partyCall('invite',{person:f.id})));
+ }
+ const games=find('#chooseGame');games.replaceChildren();
+ for(const g of data.catalog||[]){
+  const link=[...document.querySelectorAll('[data-release]')].find(l=>l.dataset.release===g.slug);
+  if(!link||!releases.some(item=>item.gameId===g.slug&&item.rooms))continue;
+  if(g.slug===r.game){
+   const play=element('a','Jogar · '+g.title);play.href=link.href;play.className='action';games.append(play);
+  }else if(r.owner)games.append(makeButton(g.title,()=>partyCall('game',{game:g.slug})));
+ }
+ if(!games.childElementCount)games.append(element('p',r.owner?'Ainda não há jogos de sala disponíveis.':'À espera que o anfitrião escolha um jogo.'));
+}
+async function partyCall(action='read',data={}){
+ const id=++revision,who=member?.self;
+ clearTimeout(partyTimer);
+ try{
+  const result=await rpc('be_party',{action,data});
+  if(id!==revision||who!==member?.self)return;
+  if(result.error){
+   partyMsg.textContent=({slow:'Espera dois segundos e tenta novamente.',occupied:'Sai da sala atual antes de entrar noutra.',host:'Só o anfitrião pode convidar.',invite:'Convite recente ou pedidos desativados.'})[result.error]||'Código inválido, sala cheia ou expirada.';
+   if(!roomState&&action!=='read')return partyCall();
+   return;
+  }
+  if(action!=='read')partyMsg.textContent=action==='invite'?'Convite enviado.':'';
+  if(action==='join')find('#pin').value='';
+  if(!party.open||JSON.stringify(roomState)!==JSON.stringify(result)||action!=='read')paintParty(result);
+  roomState=result;
+ }catch{
+  if(id===revision){
+   partyMsg.textContent='Sem ligação à sala. Tenta novamente.';
+   if(!roomState)find('#results').textContent='Histórico indisponível.';
+  }
+ }finally{
+  if(id===revision&&party.open&&roomState?.room)partyTimer=setTimeout(()=>partyCall(),12000);
+ }
+}
+function openParty(action='read',data={}){
+ if(!member){openPrefs('account');message('Entra para usar as salas.');return}
+ if(inbox.open)inbox.close();if(prefs.open)prefs.close();
+ partyMsg.textContent='';party.showModal();partyCall(action,data);
+}
+find('#openParty').onclick=()=>openParty();
+find('#createParty').onclick=()=>partyCall('create');
+find('#enterParty').onsubmit=e=>{e.preventDefault();partyCall('join',{pin:find('#pin').value.trim()})};
+find('#exitParty').onclick=()=>partyCall('leave');
+find('#endParty').onclick=()=>party.close();
+party.onclose=()=>clearTimeout(partyTimer);
+find('#copyRoom').onclick=async()=>{
+ const pin=find('#roomCode').textContent;
+ try{await navigator.clipboard.writeText(pin);partyMsg.textContent='Código copiado.'}catch{partyMsg.textContent='Código · '+pin}
+};
+
+// Opt in separately on each device.
+const pushButton=find('#pushToggle');
+const pushSupported='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&location.protocol!=='file:';
+function pushLabel(active){pushButton.textContent=active?'Desativar notificações push':'Ativar notificações push'}
+async function disablePush(){
+ if(!pushSupported)return;
+ const reg=await navigator.serviceWorker.getRegistration();
+ const sub=await reg?.pushManager.getSubscription();
+ if(!sub)return;
+ await sub.unsubscribe();
+ pushLabel(false);
+ if(session)await rpc('be_push_device',{sub:sub.toJSON(),remove_device:true});
+}
+pushButton.onclick=async()=>{
+ if(!pushSupported)return message('Este navegador não suporta push. No iPhone, instala a aplicação e abre-a pelo ecrã principal.');
+ pushButton.disabled=true;
+ try{
+  if(await Notification.requestPermission()!=='granted')return message('Permite notificações nas definições do dispositivo.');
+  const reg=await navigator.serviceWorker.ready;
+  if(await reg.pushManager.getSubscription()){
+   await disablePush();return message('Push desativado neste dispositivo.');
+  }
+  const key=await rpc('be_push_device',{});
+  if(!key)throw Error();
+  const bytes=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes});
+  try{await rpc('be_push_device',{sub:sub.toJSON()})}catch(e){await sub.unsubscribe();throw e}
+  pushLabel(true);message('Push ativo neste dispositivo.');
+ }catch{message('Não foi possível alterar as notificações. Verifica a ligação e as permissões.')}
+ finally{pushButton.disabled=false}
+};
+function setupUpdates(){
+ if(!('serviceWorker' in navigator)||location.protocol==='file:')return;
+ const sw=navigator.serviceWorker;
+ let reload=false;
+ sw.addEventListener('controllerchange',()=>{if(reload)location.reload()});
+ sw.addEventListener('message',e=>{if(e.data==='inbox'&&member&&!find('dialog[open]'))find('#bell').click()});
+ sw.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
+  if(pushSupported)reg.pushManager.getSubscription().then(s=>pushLabel(!!s)).catch(()=>{});
+  function offer(){
+   if(!reg.waiting||!sw.controller)return;
+   find('#upgrade').hidden=false;
+   find('#upgrade button').onclick=()=>{
+    if(!reg.waiting)return location.reload();
+    reload=true;reg.waiting.postMessage('activate');
+   };
+  }
+  offer();
+  reg.addEventListener('updatefound',()=>reg.installing?.addEventListener('statechange',offer));
+  let last=Date.now();
+  function check(){if(!document.hidden&&Date.now()-last>=900000){last=Date.now();reg.update().catch(()=>{})}}
+  document.addEventListener('visibilitychange',check);setInterval(check,900000);
+ }).catch(()=>{});
+}
+setupUpdates();
+
 const callback=new URL(location.href);
 const code=callback.searchParams.get('code');
 const expired=callback.hash.startsWith('#error=')||callback.searchParams.has('error');
@@ -716,7 +916,7 @@ render();
 if(code)run(()=>beginReset(code));
 else if(expired){openPrefs('account');message('O link expirou. Pede outro.')}
 else if(session)run(()=>sync());
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
 window.addEventListener('beforeinstallprompt',event=>{
  event.preventDefault();
  find('#install').hidden=false;
@@ -821,7 +1021,7 @@ function mountLibrary(entries){
   link.className='empty';
   link.href='./modules/'+item.gameId+'/'+item.version+'/index.html';
   link.append(element('strong',item.title),element('span','Jogar ↗'));
-  library.append(link);
+  find('#catalog').append(link);
  }
 }
 mountLibrary(releases);
