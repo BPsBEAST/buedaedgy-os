@@ -1,30 +1,32 @@
-# Catálogo • nomes de trabalho
-Os nomes abaixo são sugestões; referências comerciais indicam género, não pedidos de clonagem. Todos pendentes de implementação ou auditoria/migração.
+# Catálogo de jogos planeados
+Usar os nomes escolhidos pelo Pinto. Os identificadores técnicos mantêm-se estáveis.
 
 | Jogo | Slug de repositório | Modo previsto | Estado inicial |
 |---|---|---|---|
 | Cartas Contra Tugas | cartas-contra-tugas | party online, 3+ | planeado |
-| Alibi | alibi | co-op local, 2 | legado a auditar |
-| Underground | underground | condução 3D, solo/online | legado a auditar |
+| EDGY Alibi | alibi | co-op local, 2 | legado a auditar |
+| EDGY Underground | underground | condução 3D, solo/online | legado a auditar |
 | Xadrez | chess | 1v1, local/online | planeado |
 | Damas | checkers | 1v1, local/online | planeado |
 | Poker | poker | mesas online, fichas virtuais sem dinheiro real | planeado |
-| Palavra do Dia | daily-word | puzzle de palavras, solo | planeado |
-| Semântica | semantica | proximidade semântica, solo | planeado |
+| Wordle | daily-word | puzzle de palavras, solo | planeado |
+| Contexto | semantica | proximidade semântica, solo | planeado |
 | Barricade | barricade | tabuleiro competitivo | regras a definir |
-| Travessia | crossing | arcade de travessia, solo | planeado |
-| Boost | boost | arcade de voo/obstáculos, solo | planeado |
+| Crossy Road | crossing | arcade de travessia, solo | planeado |
+| Jetpack Joyride | boost | arcade de voo/obstáculos, solo | planeado |
 | Sueca | sueca | 4 jogadores em duplas | planeado |
 | Impostor | impostor | party de dedução por palavras, local/online | planeado |
-| Vira | vira | descarte de cartas com regras e design próprios | planeado |
+| UNO | vira | descarte de cartas com regras e design próprios | planeado |
 | Sketch | sketch | desenhar/adivinhar, online | planeado |
 | Stop | stop | categorias e palavras, local/online | planeado |
 | Quiz | quiz | solo/party online | planeado |
 | Bilhar | billiards | física 2D/3D, local/online | planeado |
 | Batalha Naval | naval-battle | 1v1, local/online | planeado |
-| Prison | prison | fuga e simulação, solo inicialmente | legado a auditar |
+| EDGY Prison | prison | fuga e simulação, solo inicialmente | legado a auditar |
+| Exploding Kittens | exploding-kittens | cartas, 2–5 jogadores | planeado |
+| Código Secreto | codigo-secreto | palavras e pistas por equipas | planeado |
 
-Todos os repositórios de jogos usam prefixo `buedaedgy-`. Não marcar nenhum como pronto enquanto não existir teste/verificação. Para cada título, escolher nome comercial definitivo, regras, design e modos antes do desenvolvimento relevante. Wordle, Contexto, Crossy Road, Jetpack Joyride, UNO e Skribbl são referências de tipos de jogo; criar variações próprias com nomes/arte originais.
+Todos os repositórios de jogos usam prefixo `buedaedgy-`. Não marcar nenhum como pronto enquanto não existir teste/verificação. Confirmar regras, arte e modos antes do desenvolvimento de cada jogo.
 
 ## Origens verificadas por listagem
 - BPsBEAST/edgy-game-hub (master): fonte de migração do hub.
