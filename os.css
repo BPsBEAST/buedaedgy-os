@@ -45,8 +45,8 @@ main{margin:0;padding:0;min-width:0;max-width:none}
 nav{left:calc(3vw - 27px)}
 .expanded nav a{width:170px;flex-direction:row;justify-content:flex-start;padding-left:22px;gap:16px;font-size:15px}
 .expanded .layout{margin-left:calc(185px + 3vw)}
-.collapsed .layout,body:not(.home) .layout{grid-template-columns:minmax(0,1fr)}
-.collapsed aside,body:not(.home) aside,body:not(.home) #toggle{display:none}
+body:not(.home) .layout{grid-template-columns:minmax(0,1fr)}
+body:not(.home) aside,body:not(.home) #toggle{display:none}
 h1{font-size:clamp(44px,4.7vw,86px)}
 aside{display:flex;flex-direction:column;gap:20px}
 .summary,.social,.empty{border:1px solid #ffffff10;border-radius:22px;background:#101217;padding:24px}
@@ -113,7 +113,27 @@ dialog p{margin:8px 0 26px;font-size:14px}
 #storageWarning{text-align:center}
 @media(max-width:740px){.guest{font-size:13px;gap:5px;padding:0 4px}.guest span{max-width:28vw}}
 [hidden]{display:none!important}
-dialog{max-height:88svh}
+#settings[open]{
+ display:grid;
+ grid-template-rows:auto auto minmax(0,1fr) auto;
+ height:min(660px,90dvh);
+ max-height:90dvh;
+ overflow:hidden;
+}
+#settings>:is(#profile,#account,#friends){
+ min-width:0;
+ overflow:auto;
+ overscroll-behavior:contain;
+ scrollbar-width:thin;
+ scrollbar-color:#395070 transparent;
+ padding:2px 6px 6px;
+ margin-inline:-6px;
+}
+#settings #feedback{max-height:14dvh;overflow:auto;margin-bottom:0}
+@media(max-height:500px){
+ #settings[open]{padding-block:10px;height:96dvh;max-height:96dvh}
+ #settings .tabs{margin:4px 0}
+}
 dialog h2{margin:0}
 dialog button,#manage,summary{font:inherit;font-size:14px;width:auto;padding:0 12px;color:#bdd2f6;cursor:pointer}
 dialog button,#manage{display:inline-grid;background:#ffffff09;margin:2px}
@@ -237,3 +257,20 @@ header .brandDot{font:inherit;color:#729bdf}
 .keepSession{margin-top:12px}
 #resetHint{font-size:13px}
 #forgot:disabled{opacity:.68;cursor:wait}
+
+@media(min-width:1051px){
+ .home .layout{--panel-width:clamp(242px,22vw,350px);grid-template-columns:minmax(0,1fr) var(--panel-width)}
+ .home #panel{width:var(--panel-width);justify-self:end}
+ .home.collapsed .layout{grid-template-columns:minmax(0,1fr) 0px;column-gap:0}
+ .home.collapsed #panel{visibility:hidden;opacity:0;pointer-events:none;transform:translateX(20px)}
+}
+@media(min-width:1051px) and (prefers-reduced-motion:no-preference){
+ .home:not(.reduced) .layout{transition:grid-template-columns .32s cubic-bezier(.22,.75,.22,1),column-gap .32s ease}
+ .home:not(.reduced) #panel{transition:opacity .2s ease-out .1s,transform .28s ease-out .04s,visibility 0s}
+ .home.collapsed:not(.reduced) #panel{transition:opacity .15s,transform .2s ease-in,visibility 0s .2s}
+}
+#auth p{margin:6px 0}
+#auth p:first-child{margin-top:0}
+#auth input:not([type=checkbox]){margin:5px 0 10px}
+#auth .buttons{margin-top:12px}
+#auth .keepSession{margin-top:6px}
