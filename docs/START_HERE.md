@@ -4,7 +4,7 @@ Base inicial criada no projeto EDGY. Ler DATABASE.md para limites da primeira fa
 ## Acordado
 - Marca visível **buedaedgy.** por extenso. BE é abreviatura de conversa. Boot dos jogos com buedaedgy. ORIGINALS em preto e branco.
 - Uma única app, um repo por jogo. Integrar apenas versões finais a pedido do Pinto. Sem prévias ou materiais de jogos em desenvolvimento, incluindo Underground. Privilegiar soluções gratuitas. Convidado e conta opcional.
-- 20 jogos previstos. Primeiro jogo por escolher. Gym Logger e Betting ficam para mais tarde. Sem BE Labs.
+- 22 jogos previstos. Primeiro jogo por escolher. Gym Logger e Betting ficam para mais tarde. Sem BE Labs.
 - A2 + C2 + E1, Hybrid OS, Space Grotesk, Obsidian & Sapphire, Cinematic Blue, azul nos detalhes. Floating Glass Dock em mobile. Conquistas em destaque.
 - Documentar segurança, uploads e desempenho desde a conceção. Selecionar animações conforme a utilidade.
 
@@ -25,3 +25,5 @@ PWA v6. Botões, ação da biblioteca e dock com pressão, retorno e onda azul p
 
 ## 17/12/2026 · PWA v7
 Sessão no separador por defeito, persistência opcional neste navegador com renovação. Recuperação por email com PKCE no mesmo navegador. Para publicação confirmar em Supabase Auth → URL Configuration o endereço HTTPS exato da app em Redirect URLs e testar o email real. Não mudar o Site URL global partilhado sem verificar outros clientes. Não guardar palavras-passe no OS. Catálogo local vazio em community.js. Ler GAME_CONTRACT.md antes da primeira integração. Testes locais de interface em seis larguras, toque, teclado, sessão persistente, renovação, recuperação, rejeição de reutilização e filtro do catálogo passaram com respostas simuladas. Continuam pendentes o ensaio de recuperação real, a segunda conta no OS e a validação de instalação e cache com recursos completos. Sem alterações na BD.
+
+PWA v8. Ponto da marca em azul safira. Nomes originais no catálogo, com Exploding Kittens e Código Secreto planeados. Identificadores técnicos preservados. Sem jogos publicados.
