@@ -156,8 +156,8 @@ function render(){
  const total=earned+(member?.games?.length||0);
  profileView(count,total);
  startPresence();
- find('.summary p').textContent=member?total+' conquistas · '+member.xp+' XP':'Ainda sem conquistas';
- find('#score').textContent=member?member.xp+' XP · '+total+' conquistas':'Entra numa conta para guardar o teu progresso.';
+ find('.summary p').textContent=member?total+(total===1?' conquista · ':' conquistas · ')+member.xp+' XP':'Ainda sem conquistas';
+ find('#score').textContent=member?member.xp+' XP · '+total+(total===1?' conquista':' conquistas'):'Entra numa conta para guardar o teu progresso.';
  find('#badges').replaceChildren();
  function badge(title,desc,done){
   const card=element('div','');card.className='empty';card.dataset.done=done?'yes':'no';
@@ -199,7 +199,7 @@ function celebrate(host){
  setTimeout(()=>burst.remove(),1150);
 }
 function filterBadges(){
- const status=find('.filters [aria-pressed=true]').dataset.filter;
+ const status=find('#conquistas .filters [aria-pressed=true]').dataset.filter;
  for(const item of find('#badges').children)item.hidden=status!=='all'&&item.dataset.done!==status;
  find('#noBadges').hidden=!!find('#badges .empty:not([hidden])');
 }
@@ -738,6 +738,7 @@ function quickSearch(){
  for(const link of document.querySelectorAll('[data-release]')){
   link.hidden=!normalizeName(link.firstChild.textContent).includes(term);if(!link.hidden)hits++;
  }
+ find('#noGames').hidden=!!term||!!find('[data-release]');
  if(!term)return;
  for(const f of member?.friends||[]){
   if(!f.accepted||!normalizeName(f.name).includes(term))continue;
@@ -747,9 +748,22 @@ function quickSearch(){
    find('[data-person="'+f.id+'"] button')?.click();
   }));
  }
- if(!hits)box.append(element('p','Sem resultados.'));
+ if(!hits)box.append(libraryCard('Sem resultados','Experimenta outro nome.'));
 }
-find('#quick').oninput=quickSearch;
+function libraryView(button){
+ for(const tab of document.querySelectorAll('#libraryTabs button')){
+  tab.setAttribute('aria-pressed',String(tab===button));
+  document.getElementById(tab.getAttribute('aria-controls')).hidden=tab!==button;
+ }
+}
+for(const button of document.querySelectorAll('#libraryTabs button'))button.onclick=()=>libraryView(button);
+find('#quick').oninput=()=>{libraryView(find('#libraryTabs button'));quickSearch()};
+function libraryCard(title,description,highlight=false){
+ const card=element('div','');card.className='empty';
+ if(highlight)card.classList.add('featured');
+ card.append(element('strong',title),element('p',description));
+ return card;
+}
 document.addEventListener('keydown',e=>{
  if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey||find('dialog[open]')||e.target.matches('input,textarea,select'))return;
  e.preventDefault();location.hash='biblioteca';setTimeout(()=>find('#quick').focus(),60);
@@ -757,20 +771,25 @@ document.addEventListener('keydown',e=>{
 function drawActivity(){
  const leaders=find('#leaders');
  leaders.replaceChildren();
- find('#activity').hidden=!member;
+ if(!member){
+  for(const panel of [leaders,find('#results')]){
+   const card=libraryCard(panel===leaders?'Ranking de amigos':'Histórico de partidas','Entra na tua conta para consultar esta secção.');
+   card.append(makeButton('Entrar',()=>openPrefs('account')));panel.replaceChildren(card);
+  }
+ }
  const cover=member?.cover||'sapphire';
  find('#cover').value=cover;
  find('#identityCard').dataset.cover=cover;
  quickSearch();
  if(!member){
-  revision++;roomState=null;party.close();find('#openParty').textContent='Salas';find('.recent .empty p').textContent='Ainda não jogaste nenhum jogo.';find('#pin').value='';find('#partyStart').hidden=true;find('#results').replaceChildren();find('#partyActive').hidden=true;return;
+  revision++;roomState=null;party.close();find('#openParty').textContent='Salas';find('.recent .empty p').textContent='Ainda não jogaste nenhum jogo.';find('#pin').value='';find('#partyStart').hidden=true;find('#partyActive').hidden=true;return;
  }
  const rows=[{name:member.name+' (tu)',xp:member.xp},...(member.friends||[]).filter(f=>f.accepted&&f.stats).map(f=>({name:f.name,xp:f.stats.xp}))];
  rows.sort((a,b)=>b.xp-a.xp||a.name.localeCompare(b.name,'pt'));
  let rank=0;
  rows.forEach((v,i)=>{
   if(!i||rows[i-1].xp!==v.xp)rank=i+1;
-  const line=element('div',rank+'. '+v.name);line.className='row';line.append(element('strong',v.xp+' XP'));leaders.append(line);
+  leaders.append(libraryCard(rank+'. '+v.name,v.xp+' XP',rank===1));
  });
  leaders.append(element('p','Só aparecem amigos que partilham estatísticas.'));
  if(waitingInbox){waitingInbox=false;find('#bell').click()}
@@ -780,8 +799,8 @@ find('#cover').onchange=e=>find('#identityCard').dataset.cover=e.target.value;
 function paintParty(data){
  const r=data.room;
  const results=find('#results');results.replaceChildren();
- for(const h of data.history||[])results.append(element('p',h.title+' · '+h.result+' · '+new Date(h.finished).toLocaleDateString('pt-PT')));
- if(!data.history?.length)results.append(element('p','Ainda não terminaste nenhuma partida.'));
+ for(const h of data.history||[])results.append(libraryCard(h.title,h.result+' · '+new Date(h.finished).toLocaleDateString('pt-PT'),!results.childElementCount));
+ if(!data.history?.length)results.append(libraryCard('Histórico de partidas','Ainda não terminaste nenhuma partida.'));
  const first=data.history?.[0];const recent=find('.recent .empty p');
  if(recent)recent.textContent=first?first.title+' · '+first.result:'Ainda não jogaste nenhum jogo.';
  for(const card of document.querySelectorAll('#badges .empty')){
@@ -1013,7 +1032,7 @@ function mountLibrary(entries){
   seen.add(item.gameId);
   return true;
  });
- library.querySelector('p').hidden=ready.length>0;
+ find('#libraryCount').textContent=ready.length===1?'1 jogo disponível':ready.length+' jogos disponíveis';
  library.querySelectorAll('[data-release]').forEach(node=>node.remove());
  for(const item of ready){
   const link=element('a','');
@@ -1023,6 +1042,7 @@ function mountLibrary(entries){
   link.append(element('strong',item.title),element('span','Jogar ↗'));
   find('#catalog').append(link);
  }
+ quickSearch();
 }
 mountLibrary(releases);
 
