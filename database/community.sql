@@ -50,3 +50,12 @@ begin
 end $$;
 revoke all on function public.be_dashboard(text,jsonb) from public,anon;
 grant execute on function public.be_dashboard(text,jsonb) to authenticated;
+
+-- Hardening applied after initial deployment. Run only on a fresh install after schema.sql.
+alter table be_internal.members enable row level security;
+alter table be_internal.links enable row level security;
+revoke all on be_internal.members,be_internal.links from public,anon,authenticated;
+revoke all on schema be_internal from public,anon,authenticated;
+revoke execute on function public.be_dashboard(text,jsonb) from public,anon;
+alter policy read_achievements on public.be_achievements using (((select auth.jwt())->>'is_anonymous')='false' and exists(select from public.be_games g where g.slug=game_slug and g.released));
+alter policy read_games on public.be_games using (released and ((select auth.jwt())->>'is_anonymous')='false');
