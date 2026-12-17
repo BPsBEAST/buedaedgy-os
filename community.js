@@ -48,7 +48,7 @@ async function renew(){
 async function post(path,body,token,method='POST'){
  const headers={apikey:publicKey,'Content-Type':'application/json'};
  if(token) headers.Authorization='Bearer '+token;
- const response=await fetch(base+path,{method,headers,body:JSON.stringify(body),signal:AbortSignal.timeout(12000)});
+ const response=await fetch(base+path,{method,headers,redirect:'error',cache:'no-store',credentials:'omit',body:JSON.stringify(body),signal:AbortSignal.timeout(12000)});
  const result=await response.json().catch(()=>null);
  if(!response.ok) throw Object.assign(new Error(result?.message),{status:response.status,reason:result?.error_code});
  return result;
@@ -79,6 +79,8 @@ async function run(task){
  try{await task();if(find('#feedback').textContent==='A sincronizar…')message('')}
  catch(e){
   message(e.status===429||e.message==='slow_down'?'Aguarda uns segundos antes de tentar novamente.':
+   e.reason==='weak_password'?'Escolhe uma palavra-passe mais forte.':
+   e.reason==='same_password'?'A nova palavra-passe deve ser diferente da anterior.':
    e.reason==='email_not_confirmed'?'Confirma o teu email antes de entrar.':
    e.status===400||e.status===401||e.status===422?'Verifica os dados da conta e a confirmação do email.':
    'Não foi possível sincronizar. Verifica a ligação e tenta novamente.');
@@ -214,7 +216,7 @@ find('#manage').onclick=()=>openPrefs(session?'friends':'account');
 find('#cancel').onclick=()=>prefs.close();
 find('#reveal').onchange=e=>find('#password').type=e.target.checked?'text':'password';
 find('#auth').onreset=()=>find('#password').type='password';
-prefs.onclose=()=>{recovery=null;find('#resetForm').reset();find('#auth').reset();find('#searchFriend').value=''};
+prefs.onclose=()=>{discardReset();find('#resetForm').reset();find('#auth').reset();find('#searchFriend').value=''};
 find('#profile form').onsubmit=e=>{
  e.preventDefault();
  run(async()=>{
@@ -260,6 +262,30 @@ const recoveryKey='buedaedgy.recovery';
 function base64url(bytes){
  return btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
 }
+let resetTimer, resendTimer;
+function discardReset(){
+ clearTimeout(resetTimer);
+ const token=recovery;
+ recovery=null;
+ if(token)post('/auth/v1/logout?scope=local',{},token).catch(()=>{});
+ find('#resetForm').reset();
+}
+function resendState(){
+ clearTimeout(resendTimer);
+ let wait=0;
+ try{
+  const request=JSON.parse(localStorage.getItem(recoveryKey));
+  if(request?.expires<=Date.now())localStorage.removeItem(recoveryKey);
+  else if(request?.retryAt)wait=Math.min(60,Math.ceil((request.retryAt-Date.now())/1000));
+ }catch{}
+ const button=find('#forgot');
+ button.disabled=wait>0;
+ button.textContent=wait>0?'Reenviar em '+wait+' s':'Esqueci-me da palavra-passe';
+ if(wait>0)resendTimer=setTimeout(resendState,1000);
+}
+resendState();
+window.addEventListener('storage',event=>{if(event.key===recoveryKey)resendState()});
+find('#cancelReset').onclick=()=>{discardReset();render();tab('account')};
 find('#forgot').onclick=()=>{
  const input=find('#email');
  if(!input.reportValidity())return;
@@ -268,8 +294,12 @@ find('#forgot').onclick=()=>{
   const verifier=base64url(crypto.getRandomValues(new Uint8Array(32)));
   const challenge=base64url(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))));
   const redirect=location.origin+location.pathname;
-  localStorage.setItem(recoveryKey,JSON.stringify({verifier,expires:Date.now()+3600000}));
+  try{localStorage.setItem(recoveryKey+'.check','1');localStorage.removeItem(recoveryKey+'.check')}
+  catch{return message('Ativa o armazenamento deste navegador para recuperar o acesso.')}
   await post('/auth/v1/recover?redirect_to='+encodeURIComponent(redirect),{email,code_challenge:challenge,code_challenge_method:'s256'});
+  localStorage.setItem(recoveryKey,JSON.stringify({verifier,expires:Date.now()+3600000,retryAt:Date.now()+60000}));
+  resendState();
+  find('#password').value='';
   message('Se existir uma conta, receberás um link. Abre-o neste navegador e dispositivo.');
  });
 };
@@ -277,11 +307,16 @@ async function beginReset(code){
  openPrefs('account');
  try{
   const request=JSON.parse(localStorage.getItem(recoveryKey));
-  if(!request||request.expires<Date.now())throw new Error();
+  if(!request||!(request.expires>Date.now())||!/^[a-zA-Z0-9_-]{43}$/.test(request.verifier))throw new Error();
   const data=await post('/auth/v1/token?grant_type=pkce',{auth_code:code,code_verifier:request.verifier});
-  if(!data?.access_token||!prefs.open)throw new Error();
+  if(!data?.access_token)throw new Error();
+  if(!prefs.open){await post('/auth/v1/logout?scope=local',{},data.access_token);return}
   localStorage.removeItem(recoveryKey);
   recovery=data.access_token;
+  resendState();
+  resetTimer=setTimeout(()=>{
+   discardReset();render();tab('account');message('O prazo terminou. Pede outro link.');
+  },600000);
   render();tab('account');find('#newPassword').focus();
  }catch{message('Link inválido ou expirado. Pede outro neste navegador.')}
 }
@@ -293,10 +328,10 @@ find('#resetForm').onsubmit=e=>{
  if(!token)return;
  run(async()=>{
   await post('/auth/v1/user',{password},token,'PUT');
-  recovery=null;find('#resetForm').reset();
+  clearTimeout(resetTimer);recovery=null;find('#resetForm').reset();
   remember(null);member=null;render();tab('account');
   message('Palavra-passe atualizada. Entra com a nova palavra-passe.');
-  await post('/auth/v1/logout?scope=local',{},token).catch(()=>{});
+  await post('/auth/v1/logout?scope=global',{},token).catch(()=>message('Palavra-passe alterada. Não foi possível confirmar a revogação das outras sessões.'));
  });
 };
 const callback=new URL(location.href);
