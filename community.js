@@ -219,18 +219,20 @@ function notify(text){
 }
 function tab(id){
  const surface=find(id==='profile'?'.profileScroll':'#'+id);
- surface.scrollTop=0;
+
  if(id!=='account'){find('#auth').reset();clearAccountForms()}
  for(const button of prefs.querySelectorAll('[data-tab]')){
   const active=button.dataset.tab===id;
   find('#'+button.dataset.tab).hidden=!active;
   button.setAttribute('aria-pressed',active);
  }
+ surface.scrollTop=0;
  message('');
 }
 for(const button of prefs.querySelectorAll('[data-tab]'))button.onclick=()=>tab(button.dataset.tab);
 function openPrefs(id){render();tab(id);prefs.showModal()}
 find('.guest').onclick=()=>openPrefs('profile');
+find('#dockProfile').onclick=()=>openPrefs('profile');
 find('#manage').onclick=()=>openPrefs(session?'friends':'account');
 find('#cancel').onclick=()=>prefs.close();
 find('#reveal').onchange=e=>find('#password').type=e.target.checked?'text':'password';
@@ -498,6 +500,7 @@ function drawInbox(){
  find('#unread').textContent=String(count);
  find('#markRead').hidden=!count;
  const container=find('#notices');
+ find('#noticeCount').textContent=count?count+' por ler':notices.length?'Tudo lido':'Sem novidades';
  container.replaceChildren();
  if(!member){clearAccountForms();if(inbox.open)inbox.close()}
  if(!notices.length)container.append(element('p','Ainda não tens notificações.'));
@@ -506,6 +509,11 @@ function drawInbox(){
   const name=friend?.name||'Um jogador';
   const labels={invite:name+' enviou-te um pedido de amizade.',accepted:name+' aceitou o teu pedido.',friendship:'Agora és amigo de '+name+'.',profile:'À tua maneira · Perfil personalizado · +25 XP'};
   const item=element('article',labels[n.kind]||'Atividade na conta');
+  const badge=element('span','');
+  badge.className='noticeIcon';
+  badge.setAttribute('aria-hidden','true');
+  badge.append(find(n.kind==='profile'?'a[href="#conquistas"] svg':'#dockProfile svg').cloneNode(true));
+  item.prepend(badge);
   if(!n.seen)item.className='fresh';
   item.append(element('time',new Date(n.at).toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'short'})));
   if(friend){
@@ -516,7 +524,7 @@ function drawInbox(){
   container.append(item);
  }
 }
-find('#bell').onclick=()=>{find('#inboxStatus').textContent='';inbox.showModal();queueUpdate()};
+find('#bell').onclick=()=>{find('#inboxStatus').textContent='';inbox.showModal();find('#notices').scrollTop=0;queueUpdate()};
 find('#closeInbox').onclick=()=>inbox.close();
 find('#markRead').onclick=async()=>{
  if(!member?.notices?.length||busy)return;
