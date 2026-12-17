@@ -1,17 +1,19 @@
 <!doctype html>
 <html lang="pt-PT">
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-EEWAi1LgVKAbPWKaPe0Sx22ZOCiT498JxA5h0RMlXwc='; style-src 'self'; connect-src 'self' https://okzpfhjdckmoawmwmydu.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08090b">
 <title>Início · buedaedgy.</title>
-<link rel="stylesheet" href="os.css?v=20261216-10">
+<link rel="stylesheet" href="os.css?v=20261217-01">
 <link rel="manifest" href="./app.webmanifest">
 <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="buedaedgy.">
 <body>
 <div id="toast" role="status"></div>
-<header><button id="menu" aria-label="Expandir menu" aria-controls="rail" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6H21M3 12H16M3 18H21"/></svg></button><a href="#inicio">buedaedgy<span style="font:inherit;color:#729bdf">.</span></a><button class="guest" aria-haspopup="dialog" title="Preferências"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg><span id="nickname">Convidado</span>▾</button><button id="toggle" aria-controls="panel" aria-expanded="true" aria-label="Recolher painel"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4V20"/></svg></button></header><p hidden role="status" id="storageWarning">Não foi possível guardar as preferências neste navegador.</p>
+<header><button id="menu" aria-label="Expandir menu" aria-controls="rail" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6H21M3 12H16M3 18H21"/></svg></button><a href="#inicio">buedaedgy<span class="brandDot">.</span></a><button class="guest" aria-haspopup="dialog" title="Preferências"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg><span id="nickname">Convidado</span>▾</button><button id="toggle" aria-controls="panel" aria-expanded="true" aria-label="Recolher painel"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4V20"/></svg></button></header><p hidden role="status" id="storageWarning">Não foi possível guardar as preferências neste navegador.</p>
 <nav id="rail" aria-label="Principal">
 <a href="#inicio"><svg viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg><span>Início</span></a>
 <a href="#biblioteca"><svg viewBox="0 0 24 24"><path d="M3 4H7V20H3ZM11 4V20M15 5L19 4 22 19 18 20Z"/></svg><span>Biblioteca</span></a>
@@ -54,13 +56,14 @@
  <form id="auth"><p>Usa a tua conta EDGY ou cria uma conta opcional.</p>
  <label>Email<input type="email" required autocomplete="email" id="email"></label>
  <label>Palavra-passe<input type="password" required autocomplete="current-password" id="password"></label><label class="motion"><input type="checkbox" id="reveal">Mostrar palavra-passe</label>
- <label class="motion" style="margin-top:12px"><input type="checkbox" id="keep">Manter sessão neste dispositivo</label>
- <button type="button" id="forgot">Esqueci-me da palavra-passe</button>
+ <label class="motion keepSession"><input type="checkbox" id="keep">Manter sessão neste dispositivo</label>
+ <button type="button" id="forgot" aria-describedby="resetHint">Esqueci-me da palavra-passe</button>
+ <p id="resetHint">Para recuperar o acesso, preenche apenas o email e abre o link neste navegador.</p>
  <p>Novas contas requerem pelo menos 12 caracteres.</p><div class="buttons"><button value="login">Entrar</button><button value="signup">Criar conta</button></div></form>
  <form hidden id="resetForm"><p>Define uma nova palavra-passe para a tua conta EDGY.</p>
  <label>Nova palavra-passe<input type="password" id="newPassword" minlength="12" required autocomplete="new-password" placeholder="Pelo menos 12 caracteres"></label>
  <label>Confirmar palavra-passe<input type="password" id="confirmPassword" minlength="12" required autocomplete="new-password"></label>
- <button>Guardar palavra-passe</button></form>
+ <button>Guardar palavra-passe</button><button type="button" id="cancelReset">Cancelar</button></form>
  <div id="session" hidden><p id="identity"></p><button id="sync">Sincronizar</button><button id="logout">Terminar sessão</button></div>
  </div>
  <div id="friends" hidden><p id="friendInfo"></p><div id="network" hidden>
@@ -115,5 +118,5 @@ function show(){
 }
 window.addEventListener('hashchange',show);show();
 </script>
-<script src="./community.js?v=6"></script>
+<script src="./community.js?v=7"></script>
 </body></html>
