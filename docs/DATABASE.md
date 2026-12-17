@@ -2,7 +2,7 @@
 Projeto EDGY reutilizado. Coaching separado. O ficheiro database/schema.sql documenta a estrutura nova e o catálogo para uma base vazia. Não executar novamente sobre o projeto ativo. Não contém a limpeza nem dados de contas.
 
 - be_profiles reutiliza identificadores Auth existentes. Leitura própria por conta permanente.
-- be_games contém 20 propostas, todas por publicar. A leitura no cliente só mostra títulos lançados.
+- be_games contém 22 propostas, todas por publicar. A leitura no cliente só mostra títulos lançados.
 - be_progress, be_achievements e be_unlocks estão preparados para progresso e conquistas. Ainda falta definir atribuição no servidor e ligação da interface.
 - RLS nas cinco tabelas. A aplicação cliente não escreve XP. Testar com sessões reais antes de lançamento.
 - A primeira limpeza esvaziou os dados dos jogos antigos. A estrutura antiga permanece para compatibilidade. Evitar reativar os clientes antigos sem rever registos, funções e políticas.
