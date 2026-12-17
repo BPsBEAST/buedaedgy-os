@@ -139,7 +139,6 @@ dialog button,#manage,summary{font:inherit;font-size:14px;width:auto;padding:0 1
 dialog button,#manage{display:inline-grid;background:#ffffff09;margin:2px}
 dialog p{overflow-wrap:anywhere;line-height:1.45;margin:12px 0}
 dialog input:not([type=checkbox]),select{display:block;width:100%;min-width:0;background:#090c12;color:white;border:1px solid #ffffff26;border-radius:12px;font:inherit;padding:12px;margin:8px 0 16px}
-#avatar{font-size:22px;color:#adcaff}
 .row,.tabs{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .tabs{margin:18px 0}
 .tabs button{flex:1;padding:0 4px;margin:0}
@@ -168,7 +167,7 @@ dialog[aria-busy=true] button:not(#cancel){opacity:.6;pointer-events:none}
 @keyframes pop{from{opacity:.3;transform:scale(.94)}}
 @keyframes shine{from{background-position:150% 0}to{background-position:-50% 0}}
 @media(prefers-reduced-motion:no-preference){
- body:not(.reduced) :is(section:not([hidden]),dialog[open],#settings>div:not([hidden])){animation:rise .21s ease-out}
+ body:not(.reduced) :is(section:not(#inicio):not([hidden]),dialog[open],#settings>:is(#profile,#account,#friends):not([hidden])){animation:rise .21s ease-out}
  body:not(.reduced) :is(#score,.medal,.motion input:checked){animation:pop .25s ease-out;transform-origin:left center}
  body:not(.reduced) :is(#toast,.action span,nav svg,.summary,.medal svg,button){transition:transform .2s ease-out,opacity .18s,background-color .2s,border-color .2s}
  body:not(.reduced) dialog[aria-busy=true] #feedback{background:linear-gradient(100deg,transparent 35%,#729bdf22,transparent 65%) 0 0/200% 100%;animation:shine 1.4s linear infinite}
@@ -202,12 +201,10 @@ progress::-webkit-progress-value{background:linear-gradient(90deg,#4679ca,#b7d6f
 @keyframes cardIn{from{opacity:0;translate:0 12px;scale:.99}}
 @keyframes glint{from{background-position:130% 0}to{background-position:-30% 0}}
 @keyframes dockIn{from{opacity:.2;scale:.5}65%{scale:1.13}}
-@keyframes headingIn{from{clip-path:inset(0 0 100%);translate:0 6px}to{clip-path:inset(0)}}
 @media(prefers-reduced-motion:no-preference){
  body:not(.reduced) :is(.hero,.summary,.social,.empty){transition:transform .35s cubic-bezier(.2,.8,.25,1),box-shadow .3s,border-color .22s}
  body:not(.reduced) :is(.arrived,#badges .empty:not([hidden])){animation:cardIn .38s cubic-bezier(.2,.8,.25,1) backwards}
  body:not(.reduced) :is(.social.arrived,#badges .empty:nth-child(2)){animation-delay:65ms}
- body:not(.reduced) .intro h1{animation:headingIn .42s cubic-bezier(.2,.7,.3,1)}
  body:not(.reduced) nav a[aria-current] svg{animation:dockIn .3s ease-out}
  body:not(.reduced) :is(.summary:focus-visible,.social:focus-within,.hero:focus-within){border-color:#86b5f898;box-shadow:0 0 0 3px #739fe315}
  body:not(.reduced) .summary:active,body:not(.reduced) .social:has(button:active){transform:scale(.982)}
@@ -325,11 +322,77 @@ header .brandDot{font:inherit;color:#729bdf}
 .padArt{position:absolute;z-index:-3;pointer-events:none;right:-2vw;top:50%;transform:translateY(-50%);width:clamp(600px,74%,1280px);aspect-ratio:1672/941;background:url(controller.webp) center/100% 100% no-repeat;container-type:inline-size}
 .hero::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-2;background:linear-gradient(90deg,#0d121b 30%,transparent 68%)}
 .hero::before{z-index:-1}
-.padBadge{position:absolute;left:50.5%;top:24.7%;width:7.8%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(-9deg) scaleY(.88);border-radius:50%;display:grid;place-items:center;background:radial-gradient(ellipse at 64% 8%,#364050,#10141b 57%,#080b11 82%);box-shadow:inset 0 .22cqw .22cqw #77869a80,inset .1cqw -.42cqw .34cqw #000,0 .35cqw .1cqw .31cqw #02050a,0 .28cqw 0 .58cqw #131822,0 .37cqw .13cqw .65cqw #445467,0 .7cqw 1cqw .48cqw #030509c9}
-.padBadge span{font:700 5cqw/1 'Space Grotesk',sans-serif;letter-spacing:-.3cqw;color:#f5f8ff;text-shadow:0 .2cqw .22cqw #000;transform:translateY(-5%)}
-.padBadge i{font-style:normal;color:#74adff;text-shadow:0 0 .8cqw #439aff}
 @media(min-width:741px) and (max-width:1260px){.padArt{right:-90px}}
 @media(max-width:740px){
  .padArt{top:61%;right:-5%;width:110%;transform:translateY(-24.7%);mask-image:linear-gradient(transparent,#000 20%)}
  .hero::after{background:linear-gradient(#0d121b 0%,#0d121b 38%,transparent 60%)}
 }
+
+/* Satin inlay on the controller shell */
+.padBadge{position:absolute;left:50.5%;top:24.7%;transform:translate(-50%,-50%) rotate(-9deg) skewX(-5deg) scaleY(.88);font:700 6.3cqw/1 'Space Grotesk',sans-serif;letter-spacing:-.4cqw;color:#9aa8ba;text-shadow:0 -.19cqw .1cqw #000,0 .13cqw .09cqw #e3f0ff52}
+.padBadge i{font-style:normal;color:#78aeff;text-shadow:0 0 .65cqw #579aff91}
+
+#settings{width:min(480px,94vw);padding:24px 26px;background:linear-gradient(155deg,#151b26,#0d1017 45%);border:1px solid #ffffff1f;box-shadow:0 24px 80px #0009}
+#settings[open]{height:min(704px,91dvh);max-height:91dvh}
+#settings .row h2{font-size:23px}
+#cancel{border-radius:50%;width:36px;height:36px;padding:0}
+#settings>.tabs{gap:4px;padding:4px;border:1px solid #ffffff0f;border-radius:16px;background:#080b11;margin:17px 0 20px}
+#settings>.tabs button{display:flex;align-items:center;justify-content:center;gap:7px;background:transparent;color:#9ea9b9;height:40px;font-size:14px}
+#settings>.tabs svg{width:17px;flex-shrink:0}
+#settings>.tabs [aria-pressed=true]{background:linear-gradient(#25344c,#1a2639);box-shadow:inset 0 0 0 1px #91baff33,0 2px 6px #0005;color:#e3efff}
+#settings>.tabs [aria-pressed=true] svg{color:#8fbbff}
+#settings>#profile{padding:0;margin:0;min-height:0;overflow:visible}
+#profile form{display:grid;grid-template-rows:minmax(0,1fr) auto;height:100%;min-width:0}
+.profileScroll{min-width:0;overflow:auto;overscroll-behavior:contain;padding:2px 10px 8px 2px;margin:0 -10px 0 -2px;scrollbar-width:thin;scrollbar-color:#334356 transparent}
+#profile .buttons{margin:12px 0 0;padding-top:12px;border-top:1px solid #ffffff12}
+#profile .buttons button{width:100%;margin:0;font-weight:650;background:#d9e8ff}
+#identityCard{border-radius:19px;padding:18px;gap:16px;background:radial-gradient(ellipse at 0 0,#223859,transparent 72%),linear-gradient(125deg,#151d2b,#101620)}
+#playerName{font-size:21px;letter-spacing:-.04em}
+#stats strong{font-size:20px;letter-spacing:-.04em}
+#stats span{font-size:12px}
+#levelProfile{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px}
+#levelProfile progress{grid-row:2;grid-column:1/-1;margin:0}
+#levelProfile small{margin:0;color:#a6bad7}
+#settings .caption,.userMail small{display:block;color:#a7b5ca;font-size:12px;line-height:1.4;letter-spacing:.08em;text-transform:uppercase;font-weight:600;margin:21px 0 9px}
+#settings #alias{margin:0}
+#settings #avatar{margin:16px 0 0;padding:0;border:none;min-width:0;display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+#avatar label{display:grid;position:relative;cursor:pointer}
+#avatar input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+#avatar span{display:grid;place-items:center;min-height:46px;color:#b5c3d9;font-size:21px;border-radius:13px;border:1px solid #ffffff12;background:#ffffff05}
+#avatar input:checked+span{background:#20324c;border-color:#789fda;color:#e3f1ff}
+#avatar input:focus-visible+span{outline:2px solid #91bcff}
+.settingGroup,.userMail,#session details,#profile details{background:#ffffff04;border:1px solid #ffffff12;border-radius:16px;padding:0 14px}
+.settingGroup .motion{cursor:pointer;justify-content:space-between;font-size:14px;min-height:50px;margin:0;padding:9px 0;line-height:1.4}
+.settingGroup .motion+.motion{border-top:1px solid #ffffff0d}
+.settingGroup input{appearance:none;flex:none;order:1;border:none;width:39px;height:23px;border-radius:20px;background:#353f4f;cursor:pointer;padding:3px}
+.settingGroup input:before{content:"";display:block;width:17px;height:17px;background:#e6eeff;border-radius:50%;transition:transform .18s ease-out}
+.settingGroup input:checked{background:#477fd6}
+.settingGroup input:checked:before{transform:translateX(16px);background:white}
+#settings .settingGroup input{animation:none}
+#settings #photoHint,#personal>p{font-size:12px;color:#9daabd;margin-top:6px}
+.photoActions button{margin-left:0}
+#settings #session details,#settings #profile details{margin-top:10px;padding-block:0}
+#settings summary{list-style:none;padding:16px 0;color:#d9e3f2;display:flex;justify-content:space-between}
+#settings summary::-webkit-details-marker{display:none}
+#settings summary:after{content:"+";color:#93b7ec;font-size:18px;line-height:1}
+#settings details[open] summary:after{content:"−"}
+#settings details[open]{padding-bottom:14px!important}
+.userMail{padding:16px;background:linear-gradient(115deg,#1b2b42,#111720)}
+.userMail small{margin:0}
+#identity{margin:5px 0 0;color:#f0f5ff;font-size:16px}
+.accountActions{display:flex;gap:8px;margin-top:12px}
+.accountActions button{flex:1;margin:0}
+#settings #logoutAll{width:100%;color:#ffb6b9;border:1px solid #ff8f961f;background:#ff868607;margin:24px 0 0}
+#copy{color:#d8eaff;background:#20324b;width:100%}
+#settings .contact{border:1px solid #ffffff12;background:#ffffff04;padding:14px;border-radius:16px;margin-top:10px}
+@media(max-width:500px){
+ #settings{padding:17px 18px}
+ #settings>.tabs button{gap:4px;font-size:13px}
+ #settings>.tabs{margin:12px 0}
+ #identityCard{padding:13px;gap:12px}
+ #settings #avatar{gap:5px}
+}
+@media(max-width:360px){#settings>.tabs svg{display:none}.accountActions button{font-size:12px;padding:0 4px}}
+@media(max-height:500px){#settings[open]{padding-block:8px;height:96dvh;max-height:96dvh}#settings>.tabs{margin:4px 0}#profile .buttons{margin:4px 0 0;padding-top:4px}}
+@media(prefers-reduced-motion:reduce){.settingGroup input:before{transition:none}}
+.reduced .settingGroup input:before{transition:none}
