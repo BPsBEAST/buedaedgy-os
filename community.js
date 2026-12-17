@@ -122,6 +122,13 @@ function render(){
  for(const friend of [...friends].sort((a,b)=>priority(a)-priority(b)||a.name.localeCompare(b.name,'pt'))){
   const row=element('div','');row.className='contact';
   row.append(element('strong',friend.icon+' '+friend.name),element('p',friend.accepted?'Amigo':friend.incoming?'Pedido recebido':'Pedido enviado'));
+  if(friend.accepted&&friend.id){
+   row.dataset.person=friend.id;
+   if(friend.photo){
+    const img=document.createElement('img');img.className='face';img.alt='';
+    row.firstChild.prepend(img);portrait(friend.id,friend.photo,img);
+   }
+  }
   function action(label,op){
    const button=element('button',label);
    button.onclick=()=>run(async()=>{
@@ -139,6 +146,8 @@ function render(){
  find('#fraction').textContent=earned+' / 2';
  find('#milestones progress').value=earned;
  const total=earned+(member?.games?.length||0);
+ profileView(count,total);
+ startPresence();
  find('.summary p').textContent=member?total+' conquistas · '+member.xp+' XP':'Ainda sem conquistas';
  find('#score').textContent=member?member.xp+' XP · '+total+' conquistas':'Entra numa conta para guardar o teu progresso.';
  find('#badges').replaceChildren();
@@ -216,7 +225,7 @@ find('#manage').onclick=()=>openPrefs(session?'friends':'account');
 find('#cancel').onclick=()=>prefs.close();
 find('#reveal').onchange=e=>find('#password').type=e.target.checked?'text':'password';
 find('#auth').onreset=()=>find('#password').type='password';
-prefs.onclose=()=>{discardReset();find('#resetForm').reset();find('#auth').reset();find('#searchFriend').value=''};
+prefs.onclose=()=>{resetPhoto();discardReset();find('#resetForm').reset();find('#auth').reset();find('#searchFriend').value=''};
 find('#profile form').onsubmit=e=>{
  e.preventDefault();
  run(async()=>{
@@ -225,7 +234,8 @@ find('#profile form').onsubmit=e=>{
   if(find('#reduce').checked)document.querySelectorAll('.burst').forEach(node=>node.remove());
   if(session){
    if(!member||!name)return message('Sincroniza a conta e preenche o nome.');
-   await sync('save',{name,icon:find('#avatar').value,invites:find('#invites').checked});
+   try{await savePhoto()}catch{return message('Não foi possível guardar a foto. Verifica a ligação e tenta novamente.')}
+   await sync('save',{name,icon:find('#avatar').value,invites:find('#invites').checked,online:find('#shareOnline').checked});
   }else{save('name',name);apply(name,find('#reduce').checked)}
   prefs.close();
   if(!find('#toast').classList.contains('visible'))notify('Preferências guardadas');
@@ -258,6 +268,176 @@ find('#invite').onsubmit=e=>{
  e.preventDefault();
  run(async()=>{await sync('invite',{code:find('#code').value});if(find('#feedback').textContent==='A sincronizar…'){find('#invite').reset();message('✓ Pedido enviado')}});
 };
+
+// Keep only the compressed crop until Save. Never cache private responses in the PWA.
+const bucket='/storage/v1/object/buedaedgy-avatars';
+let draft,preview,photoTask=0;
+const portraits=new Map();
+function resetPhoto(){
+ photoTask++;
+ draft=undefined;
+ if(preview)URL.revokeObjectURL(preview);
+ preview=null;
+ find('#filePhoto').value='';
+}
+function showPhoto(img,url){
+ img.hidden=!url;
+ if(url)img.src=url;else img.removeAttribute('src');
+ if(img.id==='photo')find('#symbol').hidden=!!url;
+}
+async function privateRequest(path,options={}){
+ const current=session;
+ const send=()=>fetch(base+path,{...options,headers:{apikey:publicKey,Authorization:'Bearer '+session.token,...options.headers},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)});
+ let response=await send();
+ if(response.status===401&&current===session){await renew();response=await send()}
+ if(!response.ok)throw Object.assign(new Error('storage'),{status:response.status});
+ return response;
+}
+async function portrait(id,version,img){
+ const key=id+':'+version;
+ img.dataset.photo=key;
+ showPhoto(img,null);
+ if(!version||!id)return;
+ if(!portraits.has(key)){
+  const request=privateRequest('/storage/v1/object/authenticated/buedaedgy-avatars/'+id+'.webp')
+   .then(r=>r.blob()).then(blob=>{
+    if(!portraits.has(key)||blob.size>65536||blob.type!=='image/webp')return;
+    return URL.createObjectURL(blob);
+   }).catch(()=>{portraits.delete(key)});
+  portraits.set(key,request);
+ }
+ const url=await portraits.get(key);
+ if(img.dataset.photo===key&&img.isConnected)showPhoto(img,url);
+}
+function profileView(count,total){
+ const allowed=new Set();
+ if(member){
+  allowed.add(member.self+':'+member.photo);
+  for(const f of member.friends||[])if(f.accepted)allowed.add(f.id+':'+f.photo);
+ }
+ for(const [key,promise] of portraits)if(!allowed.has(key)){
+  portraits.delete(key);promise.then(url=>{if(url)URL.revokeObjectURL(url)});
+ }
+ find('#identityCard').hidden=!member;
+ find('#mode').hidden=!!member;
+ portrait(member?.self,member?.photo,find('#miniPhoto'));
+ portrait(member?.self,member?.photo,find('#photo'));
+ find('#playerName').textContent=member?.name||'';
+ find('#symbol').textContent=member?.icon||'';
+ find('#shareOnline').checked=!!member?.online;
+ find('#deletePhoto').hidden=!member?.photo;
+ find('#joined').textContent=member?.since?'Desde '+new Date(member.since).toLocaleDateString('pt-PT',{month:'long',year:'numeric'}):'';
+ find('#stats').replaceChildren();
+ if(member)for(const [title,value] of [['XP',member.xp],['Conquistas',total],['Amigos',count],['Jogos',member.played||0]]){
+  const cell=element('span',title);
+  cell.prepend(element('strong',value));find('#stats').append(cell);
+ }
+}
+find('#pickPhoto').onclick=()=>find('#filePhoto').click();
+find('#avatar').onchange=e=>find('#symbol').textContent=e.target.value;
+find('#deletePhoto').onclick=()=>{
+ resetPhoto();draft=null;find('#photo').dataset.photo='draft';showPhoto(find('#photo'),null);
+ find('#deletePhoto').hidden=true;message('Guarda para remover a foto.');
+};
+find('#filePhoto').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ e.target.value='';
+ if(!['image/jpeg','image/webp','image/png'].includes(file.type)||file.size>10485760)return message('Escolhe um JPG, PNG ou WebP até 10 MB.');
+ const task=++photoTask;
+ let bitmap;
+ try{
+  bitmap=await createImageBitmap(file);
+  const side=Math.min(bitmap.width,bitmap.height);
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=Math.min(384,side);
+  canvas.getContext('2d').drawImage(bitmap,(bitmap.width-side)/2,(bitmap.height-side)/2,side,side,0,0,canvas.width,canvas.height);
+  let blob;
+  for(const quality of [.84,.68,.5,.32]){
+   blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',quality));
+   if(blob?.type==='image/webp'&&blob.size<=65536)break;
+  }
+  if(!blob||blob.type!=='image/webp'||blob.size>65536)throw Error();
+  if(task!==photoTask)return;
+  resetPhoto();draft=blob;preview=URL.createObjectURL(blob);
+  find('#photo').dataset.photo='draft';showPhoto(find('#photo'),preview);
+  find('#deletePhoto').hidden=false;
+  message('Pré-visualização · '+Math.ceil(blob.size/1024)+' KB. Guarda para aplicar.');
+ }catch{if(task===photoTask)message('Não consegui processar a foto. Experimenta outro ficheiro.')}
+ finally{bitmap?.close()}
+};
+async function savePhoto(){
+ if(draft===undefined)return;
+ if(draft)await privateRequest(bucket+'/'+member.self+'.webp',{method:'POST',headers:{'Content-Type':'image/webp','x-upsert':'true'},body:draft});
+ else if(member.photo)await privateRequest(bucket,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({prefixes:[member.self+'.webp']})});
+ resetPhoto();
+}
+
+let stopPresence=()=>{};
+function startPresence(){
+ stopPresence();
+ const people=(member?.friends||[]).filter(f=>f.accepted&&f.id);
+ const list=find('#onlineList');
+ list.hidden=true;list.replaceChildren();
+ const expiry=new Map();
+ function paint(){
+  list.replaceChildren();
+  for(const friend of people){
+   const active=expiry.get(friend.id)>Date.now();
+   const label=find('[data-person="'+friend.id+'"] p');
+   if(label){label.textContent=active?'Online':'Amigo';label.classList.toggle('online',active)}
+   if(active){
+    const row=element('div',friend.name);row.className='online';list.append(row);
+   }
+  }
+  list.hidden=!list.childElementCount;
+ }
+ paint();
+ if(!people.length||document.hidden||!navigator.onLine)return;
+ let socket,heartbeat,stopped=false,seq=0;
+ const topic='realtime:os-friends';
+ function send(event,payload){
+  if(socket?.readyState===1)socket.send(JSON.stringify({topic:event==='heartbeat'?'phoenix':topic,event,payload,ref:String(++seq)}));
+ }
+ function connect(){
+  if(!window.WebSocket||socket&&socket.readyState<2)return;
+  socket=new WebSocket(base.replace('https:','wss:')+'/realtime/v1/websocket?apikey='+encodeURIComponent(publicKey)+'&vsn=1.0.0');
+  socket.onopen=()=>{
+   if(stopped)return socket.close();
+   send('phx_join',{config:{broadcast:{self:false},presence:{enabled:false},postgres_changes:[{event:'*',schema:'public',table:'be_presence'}]},access_token:session.token});
+   heartbeat=setInterval(()=>send('heartbeat',{}),25000);
+  };
+  socket.onclose=()=>clearInterval(heartbeat);
+  socket.onmessage=event=>{
+   if(stopped)return;
+   const packet=JSON.parse(event.data);
+   if(packet.event==='postgres_changes'){
+    const record=packet.payload?.data?.record;
+    if(record?.member_id){expiry.set(record.member_id,Date.parse(record.active_until));paint()}
+   }
+  };
+ }
+ async function refresh(){
+  if(stopped)return;
+  try{
+   if(member.online)await privateRequest('/rest/v1/rpc/be_pulse',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+   if(stopped)return;
+   const response=await privateRequest('/rest/v1/be_presence?select=member_id,active_until');
+   const records=await response.json();
+   if(stopped)return;
+   expiry.clear();
+   for(const record of records)expiry.set(record.member_id,Date.parse(record.active_until));
+   paint();connect();
+  }catch{if(!stopped)paint()}
+ }
+ const timer=setInterval(refresh,45000);
+ const clock=setInterval(paint,5000);
+ stopPresence=()=>{stopped=true;clearInterval(timer);clearInterval(clock);clearInterval(heartbeat);socket?.close()};
+ refresh();
+}
+document.addEventListener('visibilitychange',startPresence);
+window.addEventListener('online',startPresence);
+window.addEventListener('offline',startPresence);
+
 const recoveryKey='buedaedgy.recovery';
 function base64url(bytes){
  return btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
