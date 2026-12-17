@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#08090b">
 <title>Início · buedaedgy.</title>
 <link rel="preload" href="./fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="os.css?v=20261217-08">
+<link rel="stylesheet" href="os.css?v=20261217-09">
 <link rel="manifest" href="./app.webmanifest">
 <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
@@ -25,7 +25,17 @@
 <div class="hero"><div class="padArt" aria-hidden="true"><div class="padBadge"><span>b<i>.</i></span></div></div><div class="intro"><h1>O teu espaço<br>de jogo<span>.</span></h1><a class="action" href="#biblioteca">Abrir biblioteca <span aria-hidden="true">↗</span></a></div></div>
 <div class="recent"><h2>Jogados recentemente</h2><div class="empty"><svg viewBox="0 0 24 24"><path d="M8 6H16Q20 6 21 12L22 18Q21 22 16 16H8Q3 22 2 18L3 12Q4 6 8 6ZM6 11H10M8 9V13M15 12H15.2M18 10H18.2"/></svg><p>Ainda não jogaste nenhum jogo.</p></div></div>
 </section>
-<section hidden id="biblioteca"><h1>Biblioteca<span>.</span></h1><div class="hubTools"><input id="quick" type="search" aria-label="Pesquisar jogos e amigos" placeholder="Pesquisar jogos e amigos"><button id="openParty">Salas</button></div><div id="matchesQuick"></div><p>Ainda não há jogos disponíveis.</p><div id="catalog"></div><div id="activity" hidden><details><summary>Ranking de amigos</summary><div id="leaders"></div></details><details><summary>Histórico de partidas</summary><div id="results"></div></details></div></section>
+<section hidden id="biblioteca"><h1>Biblioteca<span>.</span></h1>
+<div id="libraryCount"></div>
+<div class="hubTools"><input id="quick" type="search" aria-label="Pesquisar jogos e amigos" placeholder="Jogos ou amigos"><button id="openParty">Salas</button></div>
+<div class="tabs filters" id="libraryTabs" role="group" aria-label="Biblioteca">
+<button aria-controls="gameList" aria-pressed="true">Jogos</button>
+<button aria-controls="leaders" aria-pressed="false">Ranking</button>
+<button aria-controls="results" aria-pressed="false">Histórico</button></div>
+<div id="gameList"><div id="matchesQuick" aria-live="polite"></div>
+<div class="empty" id="noGames"><strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H7V20H3ZM11 4V20M15 5L19 4 22 19 18 20Z"/></svg> Ainda não há jogos disponíveis.</strong></div>
+<div id="catalog"></div></div>
+<div id="leaders" hidden></div><div id="results" hidden></div></section>
 <section hidden id="conquistas"><h1>Conquistas<span>.</span></h1><p id="score"></p><div class="level" id="levelMain" hidden></div><label id="milestones">Conquistas do OS <span id="fraction"></span><progress max="2" value="0"></progress></label><div class="tabs filters" aria-label="Filtrar conquistas" role="group">
 <button data-filter="all" aria-pressed="true">Todas</button>
 <button data-filter="yes" aria-pressed="false">Obtidas</button>
@@ -154,5 +164,5 @@ function show(){
 }
 window.addEventListener('hashchange',show);show();
 </script>
-<script src="./community.js?v=13"></script>
+<script src="./community.js?v=14"></script>
 </body></html>
