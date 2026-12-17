@@ -1,6 +1,6 @@
 const prefix='buedaedgy-'+self.registration.scope+'-';
-const cacheName=prefix+'12';
-const assets=['./','./index.html','./os.css?v=20261217-04','./community.js?v=9','./controller.webp','./fonts/space-grotesk-latin-wght-normal.woff2','./app.webmanifest','./icon-192.png','./icon-512.png','./favicon.ico','./apple-touch-icon.png','./maskable.png'].map(path=>new URL(path,self.registration.scope).href);
+const cacheName=prefix+'13';
+const assets=['./','./index.html','./os.css?v=20261217-05','./community.js?v=10','./controller.webp','./fonts/space-grotesk-latin-wght-normal.woff2','./app.webmanifest','./icon-192.png','./icon-512.png','./favicon.ico','./apple-touch-icon.png','./maskable.png'].map(path=>new URL(path,self.registration.scope).href);
 self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(assets))));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
  for(const key of await caches.keys())if(key.startsWith(prefix)&&key!==cacheName)await caches.delete(key);
