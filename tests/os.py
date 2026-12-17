@@ -210,3 +210,30 @@ with sync_playwright() as pw:
  print('library ok')
  print('session, refresh, recovery and replay ok')
 server.shutdown()
+
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM'))
+ for width in [390,768,1100,1440,1905]:
+  p=b.new_page(viewport=dict(width=width,height=890))
+  p.goto(Path('index.html').resolve().as_uri())
+  p.wait_for_timeout(650)
+  def widths():return p.evaluate("['.hero','.recent .empty'].map(s=>document.querySelector(s).getBoundingClientRect().width)")
+  for btn in ['#menu','#toggle']:
+   if not p.is_visible(btn):continue
+   for i in range(2):
+    a=widths()
+    p.click(btn)
+    p.wait_for_timeout(85)
+    mid=widths()
+    p.wait_for_timeout(400)
+    end=widths()
+    print(width,btn,a[0],mid[0],end[0])
+    assert all(min(x,z)<y<max(x,z) for x,y,z in zip(a,mid,end))
+    assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+  p.emulate_media(reduced_motion='reduce')
+  if width>740:
+   p.click('#menu')
+   assert p.evaluate('panelEffects.size===0')
+  p.close()
