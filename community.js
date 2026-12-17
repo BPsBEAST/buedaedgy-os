@@ -451,3 +451,27 @@ function mountLibrary(entries){
  }
 }
 mountLibrary(releases);
+
+// Animate the card surfaces separately from the layout so text never stretches.
+const panelEffects=new Set();
+function stopPanelEffects(){
+ for(const effect of panelEffects)effect.cancel();
+ panelEffects.clear();
+}
+function resizeCards(){
+ stopPanelEffects();
+ if(!motionAllowed()||!document.body.classList.contains('home'))return;
+ const cards=document.querySelectorAll('#inicio .hero,#inicio .recent .empty');
+ cards.forEach((card,index)=>{
+  const effect=card.animate([
+   {translate:'0 0'},
+   {translate:'0 -4px',borderColor:'#82b3ff66',boxShadow:'0 8px 26px #32589126',offset:.38},
+   {translate:'0 0'}
+  ],{duration:380,delay:index*45,easing:'ease-in-out'});
+  panelEffects.add(effect);
+  effect.onfinish=()=>panelEffects.delete(effect);
+ });
+}
+for(const button of document.querySelectorAll('#menu,#toggle'))button.addEventListener('click',resizeCards);
+reducedSystem.addEventListener('change',stopPanelEffects);
+window.addEventListener('hashchange',stopPanelEffects);
