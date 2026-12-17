@@ -2,18 +2,18 @@
 <html lang="pt-PT">
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-EEWAi1LgVKAbPWKaPe0Sx22ZOCiT498JxA5h0RMlXwc='; style-src 'self'; connect-src 'self' https://okzpfhjdckmoawmwmydu.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-EEWAi1LgVKAbPWKaPe0Sx22ZOCiT498JxA5h0RMlXwc='; style-src 'self'; img-src 'self' blob:; connect-src 'self' wss://okzpfhjdckmoawmwmydu.supabase.co https://okzpfhjdckmoawmwmydu.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08090b">
 <title>Início · buedaedgy.</title>
-<link rel="stylesheet" href="os.css?v=20261217-03">
+<link rel="stylesheet" href="os.css?v=20261217-04">
 <link rel="manifest" href="./app.webmanifest">
 <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="buedaedgy.">
 <body>
 <div id="toast" role="status"></div>
-<header><button id="menu" aria-label="Expandir menu" aria-controls="rail" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6H21M3 12H16M3 18H21"/></svg></button><a href="#inicio">buedaedgy<span class="brandDot">.</span></a><button class="guest" aria-haspopup="dialog" title="Preferências"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg><span id="nickname">Convidado</span>▾</button><button id="toggle" aria-controls="panel" aria-expanded="true" aria-label="Recolher painel"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4V20"/></svg></button></header><p hidden role="status" id="storageWarning">Não foi possível guardar as preferências neste navegador.</p>
+<header><button id="menu" aria-label="Expandir menu" aria-controls="rail" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6H21M3 12H16M3 18H21"/></svg></button><a href="#inicio">buedaedgy<span class="brandDot">.</span></a><button class="guest" aria-haspopup="dialog" title="Preferências"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg><img id="miniPhoto" alt="" hidden><span id="nickname">Convidado</span>▾</button><button id="toggle" aria-controls="panel" aria-expanded="true" aria-label="Recolher painel"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4V20"/></svg></button></header><p hidden role="status" id="storageWarning">Não foi possível guardar as preferências neste navegador.</p>
 <nav id="rail" aria-label="Principal">
 <a href="#inicio"><svg viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg><span>Início</span></a>
 <a href="#biblioteca"><svg viewBox="0 0 24 24"><path d="M3 4H7V20H3ZM11 4V20M15 5L19 4 22 19 18 20Z"/></svg><span>Biblioteca</span></a>
@@ -35,17 +35,26 @@
 <a class="summary" href="#conquistas"><div class="label">Conquistas <span>↗</span></div>
 <div class="medal"><svg viewBox="0 0 24 24"><path d="M6 3H18V9A6 6 0 0 1 6 9ZM6 5H2Q2 12 7 12M18 5H22Q22 12 17 12M12 15V21M7 21H17"/></svg></div>
 <p>Ainda sem conquistas</p></a>
-<div class="social"><h2>Amigos</h2><button id="manage">Gerir</button><p>Indisponível no modo convidado.</p></div>
+<div class="social"><h2>Amigos</h2><button id="manage">Gerir</button><p>Indisponível no modo convidado.</p><div id="onlineList" hidden></div></div>
 </aside></div>
 <dialog id="settings" aria-labelledby="prefsTitle">
  <div class="row"><h2 id="prefsTitle">Preferências</h2><button id="cancel" aria-label="Fechar">×</button></div>
 <div class="tabs"><button data-tab="profile">Perfil</button><button data-tab="account">Conta</button><button data-tab="friends">Amigos <span id="pending" hidden></span></button></div>
 <div id="profile"><form>
-  <p id="mode">Modo convidado · Apenas neste navegador</p>
+  <div id="identityCard" hidden>
+ <div class="portrait"><img id="photo" hidden alt="Foto de perfil"><span id="symbol"></span></div>
+ <div><strong id="playerName"></strong><small id="joined"></small></div>
+ <div id="stats"></div></div>
+ <p id="mode">Modo convidado · Apenas neste navegador</p>
   <label for="alias">Nome a apresentar</label>
   <input id="alias" maxlength="24" placeholder="Convidado" autocomplete="off">
-  <div id="personal" hidden><label>Avatar<select id="avatar"><option>◆</option><option>★</option><option>♛</option><option>⚡</option><option>☾</option><option>♠</option></select></label>
-  <label class="motion"><input type="checkbox" id="invites"> Aceitar pedidos de amizade</label>
+  <div id="personal" hidden>
+ <div class="photoActions"><input hidden type="file" id="filePhoto" accept="image/jpeg,image/png,image/webp">
+ <button type="button" id="pickPhoto">Escolher foto</button><button type="button" id="deletePhoto" hidden>Remover</button></div>
+ <p id="photoHint">Foto visível para ti e para os teus amigos. Guarda para aplicar.</p>
+ <label>Símbolo<select id="avatar"><option>◆</option><option>★</option><option>♛</option><option>⚡</option><option>☾</option><option>♠</option></select></label>
+  <label class="motion presence"><input type="checkbox" id="shareOnline">Mostrar quando estou online aos amigos</label>
+ <label class="motion"><input type="checkbox" id="invites"> Aceitar pedidos de amizade</label>
   <p>Quem trocar pedidos contigo vê o teu nome e avatar.</p></div>
   <label class="motion"><input type="checkbox" id="reduce"> Reduzir animações</label>
   <div class="buttons"><button>Guardar</button></div>
@@ -118,5 +127,5 @@ function show(){
 }
 window.addEventListener('hashchange',show);show();
 </script>
-<script src="./community.js?v=8"></script>
+<script src="./community.js?v=9"></script>
 </body></html>
