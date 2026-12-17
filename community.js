@@ -3,18 +3,52 @@ const base='https://okzpfhjdckmoawmwmydu.supabase.co';
 const publicKey='sb_publishable_hF29Hv9P7Snfj2utKL-XjA_PvE0oK5a';
 const message=text=>find('#feedback').textContent=text;
 let session=null, member=null, busy=false;
-try{session=JSON.parse(sessionStorage.getItem('be.session'))}catch{}
-function remember(data){
+const key='be.session';
+let persistent=false, recovery=null;
+function stored(storageKey){
+ try{
+  const value=JSON.parse(window[storageKey].getItem(key));
+  return value?.token && value?.refresh ? value : null;
+ }catch{return null}
+}
+session=stored('sessionStorage');
+if(!session){session=stored('localStorage');persistent=!!session}
+function remember(data,keep=persistent){
  session=data?{token:data.access_token,refresh:data.refresh_token,email:data.user.email}:null;
  try{
-  if(session) sessionStorage.setItem('be.session',JSON.stringify(session));
-  else sessionStorage.removeItem('be.session');
+  sessionStorage.removeItem(key);
+  if(persistent&&!keep||persistent&&!session)localStorage.removeItem(key);
+  persistent=!!session&&keep;
+  if(session)(persistent?localStorage:sessionStorage).setItem(key,JSON.stringify(session));
  }catch{find('#storageWarning').hidden=false}
 }
-async function post(path,body,token){
+window.addEventListener('storage',e=>{
+ if(e.key!==key||!persistent)return;
+ const current=stored('localStorage');
+ if(current?.email!==session?.email){location.reload();return}
+ session=current;
+});
+async function renew(){
+ const original=session;
+ const rotate=async()=>{
+  if(persistent){
+   const latest=stored('localStorage');
+   if(!latest||latest.email!==original.email)throw new Error('Session changed');
+   if(latest.refresh!==original.refresh){session=latest;return}
+  }
+  try{
+   const fresh=await post('/auth/v1/token?grant_type=refresh_token',{refresh_token:original.refresh});
+   if(persistent&&stored('localStorage')?.refresh!==original.refresh)return;
+   remember(fresh);
+  }catch(e){if([400,401].includes(e.status)){remember(null);member=null;render()}throw e}
+ };
+ if(persistent&&navigator.locks)return navigator.locks.request('buedaedgy.refresh',rotate);
+ return rotate();
+}
+async function post(path,body,token,method='POST'){
  const headers={apikey:publicKey,'Content-Type':'application/json'};
  if(token) headers.Authorization='Bearer '+token;
- const response=await fetch(base+path,{method:'POST',headers,body:JSON.stringify(body),signal:AbortSignal.timeout(12000)});
+ const response=await fetch(base+path,{method,headers,body:JSON.stringify(body),signal:AbortSignal.timeout(12000)});
  const result=await response.json().catch(()=>null);
  if(!response.ok) throw Object.assign(new Error(result?.message),{status:response.status,reason:result?.error_code});
  return result;
@@ -24,8 +58,7 @@ async function sync(op='read',payload={}){
  let data;
  try{data=await call()}catch(error){
   if(error.status!==401) throw error;
-  try{remember(await post('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh}))}
-  catch(e){if([400,401].includes(e.status)){remember(null);member=null;render()}throw e}
+  await renew();
   data=await call();
  }
  if(data.error){message(data.error==='duplicate'?'Já existe um pedido ou amizade.':'Código inválido ou pedidos desativados.');return}
@@ -58,8 +91,9 @@ function element(tag,text){
 }
 function render(){
  apply(member?.name||(session?'Conta':read('name')),read('reduce')==='true');
- find('#auth').hidden=!!session;
- find('#session').hidden=!session;
+ find('#auth').hidden=!!session||!!recovery;
+ find('#resetForm').hidden=!recovery;
+ find('#session').hidden=!session||!!recovery;
  find('#identity').textContent=session?.email||'';
  find('#personal').hidden=!member;
  find('#network').hidden=!member;
@@ -180,7 +214,7 @@ find('#manage').onclick=()=>openPrefs(session?'friends':'account');
 find('#cancel').onclick=()=>prefs.close();
 find('#reveal').onchange=e=>find('#password').type=e.target.checked?'text':'password';
 find('#auth').onreset=()=>find('#password').type='password';
-prefs.onclose=()=>{find('#auth').reset();find('#searchFriend').value=''};
+prefs.onclose=()=>{recovery=null;find('#resetForm').reset();find('#auth').reset();find('#searchFriend').value=''};
 find('#profile form').onsubmit=e=>{
  e.preventDefault();
  run(async()=>{
@@ -197,6 +231,7 @@ find('#profile form').onsubmit=e=>{
 };
 find('#auth').onsubmit=e=>{
  e.preventDefault();
+ const keep=find('#keep').checked;
  const signup=e.submitter?.value==='signup';
  const email=find('#email').value.trim(),password=find('#password').value;
  if(signup&&password.length<12)return message('Usa pelo menos 12 caracteres na nova palavra-passe.');
@@ -204,7 +239,7 @@ find('#auth').onsubmit=e=>{
   const data=await post('/auth/v1/'+(signup?'signup':'token?grant_type=password'),{email,password});
   find('#auth').reset();
   if(!data.access_token)return message('Verifica o email para confirmar o registo e depois entra aqui.');
-  remember(data);render();await sync();tab('profile');
+  remember(data,keep);render();await sync();tab('profile');
  });
 };
 find('#logout').onclick=()=>run(async()=>{
@@ -221,8 +256,57 @@ find('#invite').onsubmit=e=>{
  e.preventDefault();
  run(async()=>{await sync('invite',{code:find('#code').value});if(find('#feedback').textContent==='A sincronizar…'){find('#invite').reset();message('✓ Pedido enviado')}});
 };
+const recoveryKey='buedaedgy.recovery';
+function base64url(bytes){
+ return btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+}
+find('#forgot').onclick=()=>{
+ const input=find('#email');
+ if(!input.reportValidity())return;
+ const email=input.value.trim();
+ run(async()=>{
+  const verifier=base64url(crypto.getRandomValues(new Uint8Array(32)));
+  const challenge=base64url(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))));
+  const redirect=location.origin+location.pathname;
+  localStorage.setItem(recoveryKey,JSON.stringify({verifier,expires:Date.now()+3600000}));
+  await post('/auth/v1/recover?redirect_to='+encodeURIComponent(redirect),{email,code_challenge:challenge,code_challenge_method:'s256'});
+  message('Se existir uma conta, receberás um link. Abre-o neste navegador e dispositivo.');
+ });
+};
+async function beginReset(code){
+ openPrefs('account');
+ try{
+  const request=JSON.parse(localStorage.getItem(recoveryKey));
+  if(!request||request.expires<Date.now())throw new Error();
+  const data=await post('/auth/v1/token?grant_type=pkce',{auth_code:code,code_verifier:request.verifier});
+  if(!data?.access_token||!prefs.open)throw new Error();
+  localStorage.removeItem(recoveryKey);
+  recovery=data.access_token;
+  render();tab('account');find('#newPassword').focus();
+ }catch{message('Link inválido ou expirado. Pede outro neste navegador.')}
+}
+find('#resetForm').onsubmit=e=>{
+ e.preventDefault();
+ const password=find('#newPassword').value;
+ if(password!==find('#confirmPassword').value)return message('As palavras-passe não coincidem.');
+ const token=recovery;
+ if(!token)return;
+ run(async()=>{
+  await post('/auth/v1/user',{password},token,'PUT');
+  recovery=null;find('#resetForm').reset();
+  remember(null);member=null;render();tab('account');
+  message('Palavra-passe atualizada. Entra com a nova palavra-passe.');
+  await post('/auth/v1/logout?scope=local',{},token).catch(()=>{});
+ });
+};
+const callback=new URL(location.href);
+const code=callback.searchParams.get('code');
+const expired=callback.hash.startsWith('#error=')||callback.searchParams.has('error');
+if(code||expired||callback.hash.startsWith('#access_token='))history.replaceState(null,'',location.pathname);
 render();
-if(session)run(()=>sync());
+if(code)run(()=>beginReset(code));
+else if(expired){openPrefs('account');message('O link expirou. Pede outro.')}
+else if(session)run(()=>sync());
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 window.addEventListener('beforeinstallprompt',event=>{
  event.preventDefault();
@@ -307,3 +391,28 @@ document.addEventListener('click',event=>{
  control.classList.add('pulsing');
  pressTimers.set(control,setTimeout(()=>control.classList.remove('pulsing'),500));
 },true);
+
+// Only approved, versioned local builds belong in this list.
+const releases=Object.freeze([]);
+function mountLibrary(entries){
+ const library=find('#biblioteca');
+ const seen=new Set();
+ const ready=entries.filter(item=>{
+  if(!item||item.status!=='final'||item.approved!==true||typeof item.title!=='string'||!item.title.trim()||
+     typeof item.gameId!=='string'||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.gameId)||
+     typeof item.version!=='string'||!/^\d+\.\d+\.\d+$/.test(item.version)||seen.has(item.gameId))return false;
+  seen.add(item.gameId);
+  return true;
+ });
+ library.querySelector('p').hidden=ready.length>0;
+ library.querySelectorAll('[data-release]').forEach(node=>node.remove());
+ for(const item of ready){
+  const link=element('a','');
+  link.dataset.release=item.gameId;
+  link.className='empty';
+  link.href='./modules/'+item.gameId+'/'+item.version+'/index.html';
+  link.append(element('strong',item.title),element('span','Jogar ↗'));
+  library.append(link);
+ }
+}
+mountLibrary(releases);
