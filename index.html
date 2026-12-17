@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#08090b">
 <title>Início · buedaedgy.</title>
 <link rel="preload" href="./fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="os.css?v=20261217-07">
+<link rel="stylesheet" href="os.css?v=20261217-08">
 <link rel="manifest" href="./app.webmanifest">
 <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
@@ -25,7 +25,7 @@
 <div class="hero"><div class="padArt" aria-hidden="true"><div class="padBadge"><span>b<i>.</i></span></div></div><div class="intro"><h1>O teu espaço<br>de jogo<span>.</span></h1><a class="action" href="#biblioteca">Abrir biblioteca <span aria-hidden="true">↗</span></a></div></div>
 <div class="recent"><h2>Jogados recentemente</h2><div class="empty"><svg viewBox="0 0 24 24"><path d="M8 6H16Q20 6 21 12L22 18Q21 22 16 16H8Q3 22 2 18L3 12Q4 6 8 6ZM6 11H10M8 9V13M15 12H15.2M18 10H18.2"/></svg><p>Ainda não jogaste nenhum jogo.</p></div></div>
 </section>
-<section hidden id="biblioteca"><h1>Biblioteca<span>.</span></h1><p>Ainda não há jogos disponíveis.</p></section>
+<section hidden id="biblioteca"><h1>Biblioteca<span>.</span></h1><div class="hubTools"><input id="quick" type="search" aria-label="Pesquisar jogos e amigos" placeholder="Pesquisar jogos e amigos"><button id="openParty">Salas</button></div><div id="matchesQuick"></div><p>Ainda não há jogos disponíveis.</p><div id="catalog"></div><div id="activity" hidden><details><summary>Ranking de amigos</summary><div id="leaders"></div></details><details><summary>Histórico de partidas</summary><div id="results"></div></details></div></section>
 <section hidden id="conquistas"><h1>Conquistas<span>.</span></h1><p id="score"></p><div class="level" id="levelMain" hidden></div><label id="milestones">Conquistas do OS <span id="fraction"></span><progress max="2" value="0"></progress></label><div class="tabs filters" aria-label="Filtrar conquistas" role="group">
 <button data-filter="all" aria-pressed="true">Todas</button>
 <button data-filter="yes" aria-pressed="false">Obtidas</button>
@@ -38,6 +38,11 @@
 <p>Ainda sem conquistas</p></a>
 <div class="social"><h2>Amigos</h2><button id="manage">Gerir</button><p>Indisponível no modo convidado.</p><div id="onlineList" hidden></div></div>
 </aside></div>
+<div id="upgrade" hidden>Nova versão disponível <button>Atualizar</button></div>
+<dialog id="party" aria-labelledby="partyTitle"><div class="row"><h2 id="partyTitle">Salas</h2><button id="endParty" aria-label="Fechar salas">×</button></div>
+<div id="partyStart" hidden><p>Cria uma sala para convidar amigos ou entra com um código.</p><button id="createParty">Criar sala</button><form id="enterParty"><label for="pin">Código da sala</label><input id="pin" maxlength="10" pattern="[a-fA-F0-9]{10}" required autocomplete="off" placeholder="10 caracteres"><button>Entrar</button></form></div>
+<div id="partyActive" hidden><div class="row"><strong id="roomCode"></strong><button id="copyRoom">Copiar</button></div><p id="expiry"></p><div id="people"></div><div id="chooseGame"></div><div id="bring"></div><button id="exitParty"></button></div>
+<p role="status" id="partyMsg"></p></dialog>
 <dialog id="inbox" aria-labelledby="inboxTitle">
  <div class="row"><h2 id="inboxTitle">Notificações</h2><button id="closeInbox" aria-label="Fechar notificações">×</button></div>
  <div class="row inboxTools"><span id="noticeCount"></span><button id="markRead">Marcar todas como lidas</button></div>
@@ -55,11 +60,12 @@
   <label for="alias" class="caption">Nome a apresentar</label>
   <input id="alias" maxlength="24" placeholder="Convidado" autocomplete="off">
   <div id="personal" hidden>
- <div class="photoActions"><input hidden type="file" id="filePhoto" accept="image/jpeg,image/png,image/webp">
+ <label class="caption" for="cover">Fundo do perfil</label><select id="cover"><option value="sapphire">Safira</option><option value="violet">Ametista</option><option value="ice">Glaciar</option><option value="graphite">Grafite</option></select>
+<div class="photoActions"><input hidden type="file" id="filePhoto" accept="image/jpeg,image/png,image/webp">
  <button type="button" id="pickPhoto">Escolher foto</button><button type="button" id="deletePhoto" hidden>Remover</button></div>
  <p id="photoHint">Visível apenas para ti e para os teus amigos.</p>
  <fieldset id="avatar"><legend class="caption">Símbolo</legend><label><input type="radio" name="icon" value="◆" aria-label="Diamante" checked><span>◆</span></label><label><input type="radio" name="icon" value="★" aria-label="Estrela"><span>★</span></label><label><input type="radio" name="icon" value="♛" aria-label="Coroa"><span>♛</span></label><label><input type="radio" name="icon" value="⚡" aria-label="Raio"><span>⚡</span></label><label><input type="radio" name="icon" value="☾" aria-label="Lua"><span>☾</span></label><label><input type="radio" name="icon" value="♠" aria-label="Espadas"><span>♠</span></label></fieldset>
- <h3 class="caption">Privacidade</h3><div class="settingGroup">
+ <button id="pushToggle" type="button">Ativar notificações push</button><h3 class="caption">Privacidade</h3><div class="settingGroup">
   <label class="motion presence"><input type="checkbox" id="shareStats">Mostrar estatísticas aos amigos</label>
  <label class="motion presence"><input type="checkbox" id="shareOnline">Mostrar estado online aos amigos</label>
  <label class="motion"><input type="checkbox" id="invites"> Aceitar pedidos de amizade</label>
@@ -148,5 +154,5 @@ function show(){
 }
 window.addEventListener('hashchange',show);show();
 </script>
-<script src="./community.js?v=12"></script>
+<script src="./community.js?v=13"></script>
 </body></html>
