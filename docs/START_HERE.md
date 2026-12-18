@@ -1,5 +1,5 @@
 # buedaedgy. · Retomar em 1 minuto
-17/12/2026 · PWA v18 · main · 0 jogos integrados. Próxima decisão do Pinto — primeiro jogo e modo inicial. Wordle é a proposta mais simples a solo, Impostor a primeira opção social. Nenhum está em desenvolvimento neste OS.
+17/12/2026 · PWA v18 · main · 0 jogos integrados. Wordle escolhido como primeiro jogo; v0.1.0 em desenvolvimento no repo buedaedgy-wordle. Consultar GAMES.md e STATUS.md local. Nenhum jogo integrado neste OS.
 
 ## Onde trabalhar
 | Pedido | Destino em BPsBEAST | Ler em seguida |
