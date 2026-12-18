@@ -19,3 +19,6 @@
 Marca buedaedgy. com ponto azul, PT-PT, Obsidian Sapphire e Cinematic Blue, Space Grotesk, barra recolhida só com ícones, dock flutuante em vidro, movimento reduzido. Boot de jogos previsto com buedaedgy. ORIGINALS. Privilegiar opções gratuitas. Apenas jogos finais aprovados. Gym Logger e Betting ficam para depois. Sem BE Labs.
 
 Consultar [design](DESIGN_SYSTEM.md), [movimento](MOTION_SYSTEM.md), [desempenho](PERFORMANCE.md) ou [histórico v1–18](archive/OS-v01-v18.md) apenas quando necessário. Se o código divergir, verificar a revisão e registar a diferença.
+
+## Referência visual obrigatória para novos jogos
+Antes de implementar UI de qualquer jogo, ler [Padrão visual dos jogos](GAME_UI_STANDARD.md) e consultar o Wordle e CSS real do OS. O Pinto aprovou o padrão estético do Wordle, não a sua publicação.
