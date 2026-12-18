@@ -15,7 +15,7 @@ Usar os nomes escolhidos pelo Pinto. Os identificadores técnicos mantêm-se est
 | Crossy Road | crossing | arcade de travessia, solo | planeado |
 | Jetpack Joyride | boost | arcade de voo/obstáculos, solo | planeado |
 | Sueca | sueca | 4 jogadores em duplas | planeado |
-| Impostor | impostor | party de dedução por palavras, local/online | planeado |
+| Impostor | impostor | party de dedução por palavras, local/online | [buedaedgy-imposter](https://github.com/BPsBEAST/buedaedgy-imposter) · v0.1.0 local implementado; online pendente; não integrado · [STATUS](https://github.com/BPsBEAST/buedaedgy-imposter/blob/main/STATUS.md) |
 | UNO | vira | descarte de cartas com regras e design próprios | planeado |
 | Sketch | sketch | desenhar/adivinhar, online | planeado |
 | Stop | stop | categorias e palavras, local/online | planeado |
