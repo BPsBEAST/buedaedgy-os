@@ -238,7 +238,7 @@ function tab(id){
 for(const button of prefs.querySelectorAll('[data-tab]'))button.onclick=()=>tab(button.dataset.tab);
 function openPrefs(id){render();tab(id);prefs.showModal()}
 find('.guest').onclick=()=>openPrefs('profile');
-find('#dockProfile').onclick=()=>openPrefs('profile');
+
 find('#manage').onclick=()=>openPrefs(session?'friends':'account');
 find('#cancel').onclick=()=>prefs.close();
 find('#reveal').onchange=e=>find('#password').type=e.target.checked?'text':'password';
@@ -527,7 +527,7 @@ function drawInbox(){
   const badge=element('span','');
   badge.className='noticeIcon';
   badge.setAttribute('aria-hidden','true');
-  badge.append(find(n.kind==='profile'?'a[href="#conquistas"] svg':'#dockProfile svg').cloneNode(true));
+  badge.append(find(n.kind==='profile'?'a[href="#conquistas"] svg':'.guest svg').cloneNode(true));
   item.prepend(badge);
   if(!n.seen)item.className='fresh';
   item.append(element('time',new Date(n.at).toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'short'})));
@@ -924,9 +924,12 @@ function setupUpdates(){
   function offer(){
    if(!reg.waiting||!sw.controller)return;
    find('#upgrade').hidden=false;
-   find('#upgrade button').onclick=()=>{
+   const button=find('#upgrade button');
+   button.onclick=()=>{
     if(!reg.waiting)return location.reload();
-    reload=true;reg.waiting.postMessage('activate');
+    if(frame&&!confirm('Atualizar agora? A partida atual poderá ser interrompida.'))return;
+    reload=true;button.disabled=true;button.firstElementChild.textContent='A atualizar…';find('#upgrade').setAttribute('aria-busy','true');reg.waiting.postMessage('activate');
+    setTimeout(()=>{if(reload){reload=false;button.disabled=false;button.firstElementChild.textContent='Atualizar';find('#upgrade').removeAttribute('aria-busy')}},12000);
    };
   }
   offer();
@@ -1035,7 +1038,15 @@ document.addEventListener('click',event=>{
 const releases=Object.freeze([
  {gameId:'daily-word',title:'Wordle',version:'1.0.0',approved:true,status:'final',detail:'Palavras · A solo'},
  {gameId:'impostor',title:'Impostor',version:'1.0.0',approved:true,status:'final',rooms:true,detail:'Dedução · 3–12 jogadores'},
- {gameId:'cartas-contra-tugas',title:'Cartas Contra Tugas',version:'1.0.0',approved:true,status:'final',rooms:true,detail:'Cartas · 3–10 jogadores'}
+ {gameId:'cartas-contra-tugas',title:'Cartas Contra Tugas',version:'1.0.1',approved:true,status:'final',rooms:true,detail:'Cartas · 3–10 jogadores'},
+ {gameId:'checkers',title:'Damas',version:'1.0.0',approved:true,status:'final',detail:'Tabuleiro · Local'},
+ {gameId:'codigo-secreto',title:'Código Secreto',version:'1.0.0',approved:true,status:'final',detail:'Palavras · Local'},
+ {gameId:'stop',title:'Stop',version:'1.0.0',approved:true,status:'final',detail:'Palavras · Local'},
+ {gameId:'barricade',title:'Barricade',version:'1.0.0',approved:true,status:'final',detail:'Estratégia · Local'},
+ {gameId:'vira',title:'UNO',version:'1.0.0',approved:true,status:'final',detail:'Cartas · Local'},
+ {gameId:'sueca',title:'Sueca',version:'1.0.0',approved:true,status:'final',detail:'Cartas · Local'},
+ {gameId:'chess',title:'Xadrez',version:'1.0.0',approved:true,status:'final',detail:'Tabuleiro · Local'},
+ {gameId:'sketch',title:'Sketch',version:'1.0.0',approved:true,status:'final',detail:'Desenho · Local'}
 ]);
 function mountLibrary(entries){
  const library=find('#biblioteca');
@@ -1058,7 +1069,7 @@ function mountLibrary(entries){
   if(releases.includes(item)){
    link.href='#biblioteca/'+item.gameId;
    const title=link.firstChild;title.append(element('small',item.detail));
-   const mark=element('span',item.gameId==='cartas-contra-tugas'?'C':item.rooms?'?':'W');mark.className='gameMark';mark.setAttribute('aria-hidden','true');
+   const mark=element('span',({'impostor':'?','chess':'♞','checkers':'◉','vira':'U','sueca':'♠','barricade':'▦','sketch':'✎','codigo-secreto':'⌕'})[item.gameId]||item.title.charAt(0));mark.className='gameMark';mark.setAttribute('aria-hidden','true');
    link.insertBefore(mark,title);link.lastChild.textContent='Jogar';
    const arrow=document.createElementNS('http://www.w3.org/2000/svg','svg');
    arrow.setAttribute('viewBox','0 0 20 20');arrow.setAttribute('aria-hidden','true');
@@ -1073,7 +1084,7 @@ mountLibrary(releases);
 
 // A single account modal and refresh lock for the hub and both games.
 
-const gamePath=id=>'./modules/'+id+'/1.0.0/index.html';
+const gamePath=id=>'./modules/'+id+'/'+releases.find(item=>item.gameId===id).version+'/index.html';
 function accountState(){
  return {id:member?.self||'',name:member?.name||read('name')||'Convidado',reduced:!motionAllowed()};
 }

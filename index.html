@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#08090b">
 <title>Início · buedaedgy.</title>
 <link rel="preload" href="./fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="os.css?v=20261218-01">
+<link rel="stylesheet" href="os.css?v=20261218-02">
 <link rel="manifest" href="./app.webmanifest">
 <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
@@ -19,7 +19,7 @@
 <a href="#inicio"><svg viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg><span>Início</span></a>
 <a href="#biblioteca"><svg viewBox="0 0 24 24"><path d="M3 4H7V20H3ZM11 4V20M15 5L19 4 22 19 18 20Z"/></svg><span>Biblioteca</span></a>
 <a href="#conquistas"><svg viewBox="0 0 24 24"><path d="M6 3H18V9A6 6 0 0 1 6 9ZM6 5H2Q2 12 7 12M18 5H22Q22 12 17 12M12 15V21M7 21H17"/></svg><span>Conquistas</span></a>
-<button id="dockProfile" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>Perfil</button></nav>
+</nav>
 <div class="layout"><main>
 <section id="inicio">
 <div class="hero"><div class="padArt" aria-hidden="true"><div class="padBadge"><span>b<i>.</i></span></div></div><div class="intro"><h1>O teu espaço<br>de jogo<span>.</span></h1><a class="action" href="#biblioteca">Abrir biblioteca <span aria-hidden="true">↗</span></a></div></div>
@@ -48,7 +48,7 @@
 <p>Ainda sem conquistas</p></a>
 <div class="social"><h2>Amigos</h2><button id="manage">Gerir</button><p>Indisponível no modo convidado.</p><div id="onlineList" hidden></div></div>
 </aside></div>
-<div id="upgrade" hidden>Nova versão disponível <button>Atualizar</button></div>
+<div id="upgrade" role="status" hidden><span class="upgradeIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v3h16v-3"/></svg></span><div class="upgradeCopy"><strong>Nova versão disponível</strong><small>Atualiza para teres as últimas melhorias.</small></div><button type="button"><span>Atualizar</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
 <dialog id="party" aria-labelledby="partyTitle"><div class="row"><h2 id="partyTitle">Salas</h2><button class="closeDialog" type="button" id="endParty" aria-label="Fechar salas"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 5L15 15M15 5L5 15"/></svg></button></div>
 <div id="partyStart" hidden><p>Cria uma sala para convidar amigos ou entra com um código.</p><button id="createParty">Criar sala</button><form id="enterParty"><label for="pin">Código da sala</label><input id="pin" maxlength="10" pattern="[a-fA-F0-9]{10}" required autocomplete="off" placeholder="10 caracteres"><button>Entrar</button></form></div>
 <div id="partyActive" hidden><div class="row"><strong id="roomCode"></strong><button id="copyRoom">Copiar</button></div><p id="expiry"></p><div id="people"></div><div id="chooseGame"></div><div id="bring"></div><button id="exitParty"></button></div>
@@ -164,5 +164,5 @@ function show(){
 }
 window.addEventListener('hashchange',show);show();
 </script>
-<script src="./community.js?v=16"></script>
+<script src="./community.js?v=17"></script>
 </body></html>

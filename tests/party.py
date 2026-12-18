@@ -51,7 +51,7 @@ with sync_playwright() as pw:
    route.fulfill(json=data,headers=headers)
   p.route('https://*.supabase.co/**',respond)
   p.goto(Path('index.html').resolve().as_uri())
-  p.tap('#dockProfile' if width<741 else '.guest');p.click('[data-tab=account]')
+  p.tap('.guest');p.click('[data-tab=account]')
   p.fill('#email','test@example.org');p.fill('#password','simulated-password');p.click('[value=login]')
   p.wait_for_selector('#personal:visible')
   assert not p.is_checked('#sounds') and not p.is_checked('#vibrate')

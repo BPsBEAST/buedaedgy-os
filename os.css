@@ -500,3 +500,14 @@ body.inGame #toast{z-index:24}
  body:not(.reduced) #catalog a>span:last-child svg{transition:transform .22s}
  body:not(.reduced) #catalog a:hover>span:last-child svg{transform:translate(2px,-2px)}
 }
+
+/* Release v21: responsive update banner and three-item mobile dock. */
+#upgrade{display:flex;align-items:center;gap:12px;width:min(510px,calc(100vw - 28px));max-width:none;padding:12px;border-radius:20px;background:linear-gradient(125deg,#1d2c44,#10151f 75%);box-shadow:0 12px 52px #000b;border:1px solid #729bdf55;bottom:24px}
+#upgrade .upgradeIcon{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:13px;border:1px solid #729bdf44;background:#729bdf19;color:#a6caff}
+#upgrade svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.upgradeCopy{flex:1;min-width:0;display:grid;gap:3px}.upgradeCopy strong{font-size:14px}.upgradeCopy small{color:#a7afbc;font-size:12px;line-height:1.35}
+#upgrade button{display:flex;gap:8px;align-items:center;justify-content:center;flex:none;margin:0;padding:0 12px;transition:background .18s,transform .18s,box-shadow .18s}
+#upgrade button:hover{background:#e8f1ff;box-shadow:0 0 22px #729bdf44;transform:translateY(-1px)}#upgrade button:active{transform:scale(.97)}#upgrade button:disabled{opacity:.65;cursor:wait}
+@media(max-width:740px){#upgrade{bottom:calc(94px + env(safe-area-inset-bottom))}#rail a{width:min(27vw,108px)}}
+@media(max-width:390px){#upgrade{gap:8px;padding:10px}#upgrade .upgradeIcon{width:34px;height:34px}#upgrade button{padding:0 10px}#upgrade button svg{display:none}.upgradeCopy small{font-size:11px}}
+@media(prefers-reduced-motion:no-preference){body:not(.reduced) #upgrade:not([hidden]){animation:rise .3s ease-out}}

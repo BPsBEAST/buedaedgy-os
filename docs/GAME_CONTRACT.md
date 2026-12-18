@@ -31,3 +31,17 @@ Testes da raiz em Chromium com Playwright — os, party, profile, social e games
 
 ## PWA v20
 Cartas Contra Tugas 1.0.0, origem f537824ba65c439aaeb3cd483ec2f67d5f81e252. Preservar assets e interface do jogo; o pacote usa os recursos comuns e game-session.js. O bridge cardsRoom usa be_party e be_cards; a migração supabase/be-v20.sql já aplicada contém os baralhos e motor autoritativo. Salas de 3–10 jogadores, juiz rotativo, seleção de packs pelo anfitrião, respostas anónimas e primeira pessoa com 5 pontos. Alterações à composição da sala reiniciam a ronda. Mudança de jogo limpa a ronda de cartas. Estado privado no servidor; sem escrita direta de resultados. Modo local sem resultados de conta. Teste SQL em rollback e browser com mocks. Pendente partida em dispositivos físicos. Próximo jogo Batalha Naval; Quiz retirado.
+
+## PWA v21
+Aprovação do Pinto: oito novos módulos, inicialmente apenas modo local. Revisões de origem abaixo. O OS mantém conta e navegação comuns, fontes/ícones locais, e não anuncia salas nem pontuação autenticada para jogos sem backend. Os botões Online ficam desativados e identificados explicitamente. Não implementar partidas online com estado confiado ao cliente. Cartas Contra Tugas 1.0.1 corrige o tamanho do checkbox e serializa a alteração de packs (incluindo reposição se o pedido falhar). Não há alteração no Supabase. O dock móvel tem três destinos, a conta mantém-se no cabeçalho. Banner de atualização responsivo com estado ocupado e confirmação em partida. 
+
+- checkers: BPsBEAST/buedaedgy-damas @ d40c67ca19822cd59b64f6b96c9d829ac7bf21db
+- codigo-secreto: BPsBEAST/buedaedgy-codigosecreto @ 5063515150bf5431bee0b1627fbfb8f39e654b55
+- stop: BPsBEAST/buedaedgy-stop @ 53a0e202a571af53de323a7402bddb3273a8418c
+- barricade: BPsBEAST/buedaedgy-barricade @ b3675cf408be53485c077081a4b4149d6fac3e11
+- vira: BPsBEAST/buedaedgy-uno @ 79430f333deafe0db754648b67dcbebdda4d6dd8
+- sueca: BPsBEAST/buedaedgy-sueca @ 930e8c55057c4054f14862ef1226bea368bf57c1
+- chess: BPsBEAST/buedaedgy-chess @ 2f0d432709069bfe72a44d2c0a643ec4f744125c
+- sketch: BPsBEAST/buedaedgy-sketch @ a166a5d604f61f3232e8910c4d454281ae79d493
+
+Testes: sintaxe JS, referências de assets e testes dos motores indicados. Chromium indisponível neste ambiente (binário em falta); teste visual e de interação tests/releases21.py preparado para execução futura. Não confundir publicação dos modos locais com multiplayer pronto.
