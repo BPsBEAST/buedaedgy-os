@@ -9,7 +9,7 @@ Usar os nomes escolhidos pelo Pinto. Os identificadores técnicos mantêm-se est
 | Xadrez | chess | 1v1, local/online | planeado |
 | Damas | checkers | 1v1, local/online | planeado |
 | Poker | poker | mesas online, fichas virtuais sem dinheiro real | planeado |
-| Wordle | daily-word | puzzle de palavras, solo | [buedaedgy-wordle](https://github.com/BPsBEAST/buedaedgy-wordle), main, v0.1.0 em desenvolvimento; revisão 151fdc8; integrada: nenhuma; [STATUS.md](https://github.com/BPsBEAST/buedaedgy-wordle/blob/main/STATUS.md); próximo: validação UI e dicionário |
+| Wordle | daily-word | puzzle de palavras, solo | [buedaedgy-wordle](https://github.com/BPsBEAST/buedaedgy-wordle), main, v0.2.0 em desenvolvimento; motor c1f3d55; integrada: nenhuma; [STATUS.md](https://github.com/BPsBEAST/buedaedgy-wordle/blob/main/STATUS.md); próximo: validação UI e dicionário |
 | Contexto | semantica | proximidade semântica, solo | planeado |
 | Barricade | barricade | tabuleiro competitivo | regras a definir |
 | Crossy Road | crossing | arcade de travessia, solo | planeado |
