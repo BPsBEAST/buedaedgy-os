@@ -9,7 +9,7 @@ Usar os nomes escolhidos pelo Pinto. Os identificadores técnicos mantêm-se est
 | Xadrez | chess | 1v1, local/online | planeado |
 | Damas | checkers | 1v1, local/online | planeado |
 | Poker | poker | mesas online, fichas virtuais sem dinheiro real | planeado |
-| Wordle | daily-word | puzzle de palavras, solo | planeado |
+| Wordle | daily-word | puzzle de palavras, solo | [buedaedgy-wordle](https://github.com/BPsBEAST/buedaedgy-wordle), main, v0.1.0 em desenvolvimento; revisão 151fdc8; integrada: nenhuma; [STATUS.md](https://github.com/BPsBEAST/buedaedgy-wordle/blob/main/STATUS.md); próximo: validação UI e dicionário |
 | Contexto | semantica | proximidade semântica, solo | planeado |
 | Barricade | barricade | tabuleiro competitivo | regras a definir |
 | Crossy Road | crossing | arcade de travessia, solo | planeado |
@@ -43,7 +43,7 @@ A existência dos repositórios está confirmada; maturidade, build, funcionalid
 Para legados, verificar branch, build, dados e assets antes de migrar. Para planeados, aprovar regras e modo mínimo. Nenhuma versão nova integrada. Prefixos de destino provisórios. Quando existir repo, acrescentar caminho real, revisão verificada, versão integrada e próxima tarefa à linha correspondente.
 
 ## Ordem sugerida por dificuldade
-Estimativa para os modos do catálogo, considerando regras, conteúdo, sincronização e testes em telemóvel. Rever após auditar os legados e definir as regras de Barricade. A escolha do primeiro jogo continua em aberto.
+Estimativa para os modos do catálogo, considerando regras, conteúdo, sincronização e testes em telemóvel. Rever após auditar os legados e definir as regras de Barricade. Wordle escolhido como primeiro jogo.
 
 | Ordem | Dificuldade | Jogos do mais fácil ao mais difícil |
 |---|---|---|
