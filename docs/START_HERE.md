@@ -1,5 +1,9 @@
 # buedaedgy. · Retomar em 1 minuto
-17/12/2026 · PWA v18 · main · 0 jogos integrados. Wordle escolhido como primeiro jogo; v0.1.0 em desenvolvimento no repo buedaedgy-wordle. Consultar GAMES.md e STATUS.md local. Nenhum jogo integrado neste OS.
+18/12/2026 · PWA v18 · main · 2 jogos em desenvolvimento, 0 integrados. Consultar [GAMES.md](GAMES.md) e o estado local antes de continuar.
+
+- [Wordle v0.2.0](https://github.com/BPsBEAST/buedaedgy-wordle/blob/main/STATUS.md) · Diário e livre. Referência visual aprovada. Falta validar a interface e ligar a conta do OS.
+- [Impostor v0.2.0](https://github.com/BPsBEAST/buedaedgy-imposter/blob/main/STATUS.md) · Local e protótipo online com servidor em memória. Repo escrito buedaedgy-imposter. Validar o fluxo em browser, login, reconexão e infraestrutura antes da integração.
+- Manter o menu vazio e integrar no OS apenas versões finais aprovadas.
 
 ## Onde trabalhar
 | Pedido | Destino em BPsBEAST | Ler em seguida |
