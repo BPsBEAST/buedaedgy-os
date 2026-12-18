@@ -206,7 +206,7 @@ with sync_playwright() as pw:
  p.evaluate('item=>mountLibrary([item,item])',entry)
  assert p.locator('[data-release]').get_attribute('href')=='./modules/test-only/1.0.0/index.html'
  p.reload()
- assert p.locator('[data-release]').count()==2
+ assert p.locator('[data-release]').count()==3
  print('library ok')
  print('session, refresh, recovery and replay ok')
 server.shutdown()

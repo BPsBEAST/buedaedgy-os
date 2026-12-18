@@ -17,5 +17,5 @@
  for(const link of document.querySelectorAll('a[href="../../../#biblioteca"]')){
   link.onclick=e=>{e.preventDefault();os.back()};
  }
- if(slug==='impostor'&&os.online)document.querySelector('.choice:last-child')?.click();
+ if(['impostor','cartas-contra-tugas'].includes(slug)&&os.online)document.querySelector('.choice:last-child')?.click();
 })();

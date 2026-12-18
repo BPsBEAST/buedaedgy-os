@@ -3,7 +3,7 @@ Usar os nomes escolhidos pelo Pinto. Os identificadores técnicos mantêm-se est
 
 | Jogo | Slug de repositório | Modo previsto | Estado e destino atual |
 |---|---|---|---|
-| Cartas Contra Tugas | cartas-contra-tugas | party online, 3+ | planeado |
+| Cartas Contra Tugas | cartas-contra-tugas | local/online, 3–10 | [buedaedgy-cartascontratugas](https://github.com/BPsBEAST/buedaedgy-cartascontratugas) · main · v0.3.0 integrada 1.0.0 no OS |
 | EDGY Alibi | alibi | co-op local, 2 | legado a auditar |
 | EDGY Underground | underground | condução 3D, solo/online | legado a auditar |
 | Xadrez | chess | 1v1, local/online | planeado |
@@ -19,14 +19,14 @@ Usar os nomes escolhidos pelo Pinto. Os identificadores técnicos mantêm-se est
 | UNO | vira | descarte de cartas com regras e design próprios | planeado |
 | Sketch | sketch | desenhar/adivinhar, online | planeado |
 | Stop | stop | categorias e palavras, local/online | planeado |
-| Quiz | quiz | solo/party online | planeado |
+| Quiz | quiz | solo/party online | retirado do plano a pedido do Pinto |
 | Bilhar | billiards | física 2D/3D, local/online | planeado |
 | Batalha Naval | naval-battle | 1v1, local/online | planeado |
 | EDGY Prison | prison | fuga e simulação, solo inicialmente | legado a auditar |
 | Exploding Kittens | exploding-kittens | cartas, 2–5 jogadores | planeado |
 | Código Secreto | codigo-secreto | palavras e pistas por equipas | planeado |
 
-Wordle e Impostor integrados no OS v19. Uma linha sem link de destino indica que ainda não foi confirmado um repo novo. Os legados listados abaixo são referências separadas. Quando o destino for confirmado, manter na última coluna o link real, a branch, o estado, a versão integrada ou «nenhuma» e o link para STATUS.md. Detalhes de implementação ficam no jogo.
+Wordle, Impostor e Cartas Contra Tugas integrados no OS v20. Quiz retirado. Uma linha sem link de destino indica que ainda não foi confirmado um repo novo. Os legados listados abaixo são referências separadas. Quando o destino for confirmado, manter na última coluna o link real, a branch, o estado, a versão integrada ou «nenhuma» e o link para STATUS.md. Detalhes de implementação ficam no jogo.
 
 Os nomes previstos para novos repositórios de jogos usam o prefixo `buedaedgy-`. Não marcar nenhum como pronto enquanto não existir teste/verificação. Confirmar regras, arte e modos antes do desenvolvimento de cada jogo.
 
@@ -40,17 +40,17 @@ Os nomes previstos para novos repositórios de jogos usam o prefixo `buedaedgy-`
 A existência dos repositórios está confirmada; maturidade, build, funcionalidades e deploy não foram auditados neste brainstorming. Preservar originais, auditar e migrar por PRs pequenos. Não renomear ou apagar os originais sem autorização.
 
 ## Próxima ação por jogo
-Para legados, verificar branch, build, dados e assets antes de migrar. Para planeados, aprovar regras e modo mínimo. Nenhuma versão nova integrada. Prefixos de destino provisórios. Quando existir repo, acrescentar caminho real, revisão verificada, versão integrada e próxima tarefa à linha correspondente.
+Para legados, verificar branch, build, dados e assets antes de migrar. Para planeados, aprovar regras e modo mínimo. Ver linha de estado de cada jogo. Prefixos de destino provisórios. Quando existir repo, acrescentar caminho real, revisão verificada, versão integrada e próxima tarefa à linha correspondente.
 
 ## Ordem sugerida por dificuldade
 Estimativa para os modos do catálogo, considerando regras, conteúdo, sincronização e testes em telemóvel. Rever após auditar os legados e definir as regras de Barricade. Wordle escolhido como primeiro jogo.
 
 | Ordem | Dificuldade | Jogos do mais fácil ao mais difícil |
 |---|---|---|
-| 1–4 | Baixa | Wordle, Impostor, Quiz, Cartas Contra Tugas |
-| 5–9 | Moderada | Batalha Naval, Damas, Código Secreto, Stop, Barricade |
-| 10–14 | Intermédia | EDGY Alibi, UNO, Sueca, Jetpack Joyride, Crossy Road |
-| 15–19 | Alta | Contexto, Sketch, Exploding Kittens, Xadrez, Poker |
-| 20–22 | Muito alta | Bilhar, EDGY Prison, EDGY Underground |
+| 1–3 | Integrados | Wordle, Impostor, Cartas Contra Tugas |
+| 4–8 | Moderada | Batalha Naval, Damas, Código Secreto, Stop, Barricade |
+| 9–13 | Intermédia | EDGY Alibi, UNO, Sueca, Jetpack Joyride, Crossy Road |
+| 14–18 | Alta | Contexto, Sketch, Exploding Kittens, Xadrez, Poker |
+| 19–21 | Muito alta | Bilhar, EDGY Prison, EDGY Underground |
 
 Wordle permite validar o ciclo de jogo a solo. Impostor é o primeiro candidato para testar salas, convites e informação privada entre jogadores.

@@ -1034,7 +1034,8 @@ document.addEventListener('click',event=>{
 // Only approved, versioned local builds belong in this list.
 const releases=Object.freeze([
  {gameId:'daily-word',title:'Wordle',version:'1.0.0',approved:true,status:'final',detail:'Palavras · A solo'},
- {gameId:'impostor',title:'Impostor',version:'1.0.0',approved:true,status:'final',rooms:true,detail:'Dedução · 3–12 jogadores'}
+ {gameId:'impostor',title:'Impostor',version:'1.0.0',approved:true,status:'final',rooms:true,detail:'Dedução · 3–12 jogadores'},
+ {gameId:'cartas-contra-tugas',title:'Cartas Contra Tugas',version:'1.0.0',approved:true,status:'final',rooms:true,detail:'Cartas · 3–10 jogadores'}
 ]);
 function mountLibrary(entries){
  const library=find('#biblioteca');
@@ -1057,7 +1058,7 @@ function mountLibrary(entries){
   if(releases.includes(item)){
    link.href='#biblioteca/'+item.gameId;
    const title=link.firstChild;title.append(element('small',item.detail));
-   const mark=element('span',item.rooms?'?':'W');mark.className='gameMark';mark.setAttribute('aria-hidden','true');
+   const mark=element('span',item.gameId==='cartas-contra-tugas'?'C':item.rooms?'?':'W');mark.className='gameMark';mark.setAttribute('aria-hidden','true');
    link.insertBefore(mark,title);link.lastChild.textContent='Jogar';
    const arrow=document.createElementNS('http://www.w3.org/2000/svg','svg');
    arrow.setAttribute('viewBox','0 0 20 20');arrow.setAttribute('aria-hidden','true');
@@ -1122,6 +1123,22 @@ window.buedaedgy=Object.freeze({
   try{
    if(!await rpc('be_daily',{played_on:day,guesses:words}))throw Error();
   }catch{notify('Resultado guardado apenas neste dispositivo.')}
+ },
+ async cardsRoom(action,extra={}){
+  if(!member?.self)throw Error('Entra na tua conta para jogar online.');
+  if(action==='leave'){await rpc('be_party',{action:'leave'});return {left:true}}
+  if(action==='join'||action==='create'){
+   const data=await rpc('be_party',{action,data:{pin:extra.code}});
+   if(data.error)throw Error(data.error==='occupied'?'Já estás noutra sala. Sai primeiro pela Biblioteca.':'Sala indisponível.');
+   if(data.room.owner){
+    const selected=await rpc('be_party',{action:'game',data:{game:'cartas-contra-tugas'}});
+    if(selected.error)throw Error('Sala indisponível.');
+   }
+   action='state';
+  }
+  const state=await rpc('be_cards',{op:action,payload:extra});
+  if(state.error)throw Object.assign(Error(state.error==='room'?'Sala indisponível.':'A ronda mudou. Tenta novamente.'),{roomMissing:state.error==='room'});
+  return state;
  },
  async room(action,extra={}){
   if(!member?.self)throw Error('Entra na tua conta para jogar online.');

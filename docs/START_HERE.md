@@ -1,8 +1,9 @@
 # buedaedgy. · Retomar em 1 minuto
-18/12/2026 · PWA v19 · main · 2 jogos integrados com aprovação do Pinto. Consultar [GAMES.md](GAMES.md) e o estado local antes de continuar.
+18/12/2026 · PWA v20 · main · 3 jogos integrados com aprovação do Pinto. Consultar [GAMES.md](GAMES.md) e o estado local antes de continuar.
 
 - [Wordle](https://github.com/BPsBEAST/buedaedgy-wordle/blob/main/STATUS.md) · Diário e livre. Progresso local separado por conta, histórico do diário autenticado.
 - [Impostor](https://github.com/BPsBEAST/buedaedgy-imposter/blob/main/STATUS.md) · Local para 3–12 e online com conta, sala do OS, votação privada e resultados no servidor. Ver [integração v19](GAME_CONTRACT.md#pwa-v19).
+- [Cartas Contra Tugas](https://github.com/BPsBEAST/buedaedgy-cartascontratugas) · local e online, 3–10, quatro packs opcionais. Histórico de partidas online. Quiz excluído do plano; próximo Batalha Naval.
 - Manter o menu vazio e integrar no OS apenas versões finais aprovadas.
 
 ## Onde trabalhar
@@ -16,7 +17,7 @@
 ## Estado verificado
 - Início, Biblioteca, Conquistas, perfil, conta opcional, amigos, notificações, salas por código ou convite, ranking e histórico. Convidado local. Salas com conta, até 12 pessoas durante 2 h. XP e ranking respeitam a partilha de estatísticas. Push opcional por dispositivo. Atualização PWA com aviso.
 - Base partilhada v18. OS em 23c4612, menu em 3ed32da. Os 16 ficheiros comuns coincidem nessa base. A sincronização futura é manual. [Testes e limites](WORKFLOW.md).
-- Supabase EDGY já configurado. Migrações até v19 aplicadas. Não repetir. Não alterar contas, histórico de treino ou dados legados para testar. [Segurança](SECURITY.md) e [dados](DATABASE.md).
+- Supabase EDGY já configurado. Migrações até v20 aplicadas. Não repetir. Não alterar contas, histórico de treino ou dados legados para testar. [Segurança](SECURITY.md) e [dados](DATABASE.md).
 - Verificar em dispositivos reais a instalação, push, email, recuperação, foto e convites entre contas. Validar em dispositivos reais o ciclo online com três contas e o histórico. [Pendências](ROADMAP.md).
 
 ## Decisões fixas
