@@ -6,27 +6,27 @@ Usar os nomes escolhidos pelo Pinto. Os identificadores técnicos mantêm-se est
 | Cartas Contra Tugas | cartas-contra-tugas | local/online, 3–10 | [buedaedgy-cartascontratugas](https://github.com/BPsBEAST/buedaedgy-cartascontratugas) · main · v0.3.0 integrada 1.0.1 no OS |
 | EDGY Alibi | alibi | co-op local, 2 | legado a auditar |
 | EDGY Underground | underground | condução 3D, solo/online | legado a auditar |
-| Xadrez | chess | 1v1, local/online | [buedaedgy-chess](https://github.com/BPsBEAST/buedaedgy-chess) · main · 2f0d432 · 1.0.0 no OS (local; online pendente) |
-| Damas | checkers | 1v1, local/online | [buedaedgy-damas](https://github.com/BPsBEAST/buedaedgy-damas) · main · d40c67c · 1.0.0 no OS (local; online pendente) |
+| Xadrez | chess | 1v1, local/online | [buedaedgy-chess](https://github.com/BPsBEAST/buedaedgy-chess) · main · 2f0d432 · 1.0.1 no OS (local e online; teste real pendente) |
+| Damas | checkers | 1v1, local/online | [buedaedgy-damas](https://github.com/BPsBEAST/buedaedgy-damas) · main · d40c67c · 1.0.1 no OS (local e online; teste real pendente) |
 | Poker | poker | mesas online, fichas virtuais sem dinheiro real | planeado |
 | Wordle | daily-word | diário e livre | [Origem 66139aa](https://github.com/BPsBEAST/buedaedgy-wordle/blob/main/STATUS.md) · main · integrado 1.0.0 · confirmar diário em equipamento real |
 | Contexto | semantica | proximidade semântica, solo | planeado |
-| Barricade | barricade | tabuleiro competitivo | [buedaedgy-barricade](https://github.com/BPsBEAST/buedaedgy-barricade) · main · b3675cf · 1.0.0 no OS (local; online pendente) |
+| Barricade | barricade | tabuleiro competitivo | [buedaedgy-barricade](https://github.com/BPsBEAST/buedaedgy-barricade) · main · b3675cf · 1.0.1 no OS (local e online; teste real pendente) |
 | Crossy Road | crossing | arcade de travessia, solo | planeado |
 | Jetpack Joyride | boost | arcade de voo/obstáculos, solo | planeado |
-| Sueca | sueca | 4 jogadores em duplas | [buedaedgy-sueca](https://github.com/BPsBEAST/buedaedgy-sueca) · main · 930e8c5 · 1.0.0 no OS (local; online pendente) |
+| Sueca | sueca | 4 jogadores em duplas | [buedaedgy-sueca](https://github.com/BPsBEAST/buedaedgy-sueca) · main · 930e8c5 · 1.0.1 no OS (local e online; teste real pendente) |
 | Impostor | impostor | local e online, 3–12 | [Origem 4be28d1](https://github.com/BPsBEAST/buedaedgy-imposter/blob/main/STATUS.md) · main · integrado 1.0.0 · confirmar sala entre dispositivos reais |
-| UNO | vira | descarte de cartas com regras e design próprios | [buedaedgy-uno](https://github.com/BPsBEAST/buedaedgy-uno) · main · 79430f3 · 1.0.0 no OS (local; online pendente) |
-| Sketch | sketch | desenhar/adivinhar, online | [buedaedgy-sketch](https://github.com/BPsBEAST/buedaedgy-sketch) · main · a166a5d · 1.0.0 no OS (local; online pendente) |
-| Stop | stop | categorias e palavras, local/online | [buedaedgy-stop](https://github.com/BPsBEAST/buedaedgy-stop) · main · 53a0e20 · 1.0.0 no OS (local; online pendente) |
+| UNO | vira | descarte de cartas com regras e design próprios | [buedaedgy-uno](https://github.com/BPsBEAST/buedaedgy-uno) · main · 79430f3 · 1.0.1 no OS (local e online; teste real pendente) |
+| Sketch | sketch | desenhar/adivinhar, online | [buedaedgy-sketch](https://github.com/BPsBEAST/buedaedgy-sketch) · main · a166a5d · 1.0.1 no OS (local e online; teste real pendente) |
+| Stop | stop | categorias e palavras, local/online | [buedaedgy-stop](https://github.com/BPsBEAST/buedaedgy-stop) · main · 53a0e20 · 1.0.1 no OS (local e online; teste real pendente) |
 | Quiz | quiz | solo/party online | retirado do plano a pedido do Pinto |
 | Bilhar | billiards | física 2D/3D, local/online | planeado |
 | Batalha Naval | naval-battle | 1v1, local/online | planeado |
 | EDGY Prison | prison | fuga e simulação, solo inicialmente | legado a auditar |
 | Exploding Kittens | exploding-kittens | cartas, 2–5 jogadores | planeado |
-| Código Secreto | codigo-secreto | palavras e pistas por equipas | [buedaedgy-codigosecreto](https://github.com/BPsBEAST/buedaedgy-codigosecreto) · main · 5063515 · 1.0.0 no OS (local; online pendente) |
+| Código Secreto | codigo-secreto | palavras e pistas por equipas | [buedaedgy-codigosecreto](https://github.com/BPsBEAST/buedaedgy-codigosecreto) · main · 5063515 · 1.0.1 no OS (local e online; teste real pendente) |
 
-11 jogos no OS v21: Wordle, Impostor, Cartas Contra Tugas e oito novos modos locais aprovados. Quiz retirado. Uma linha sem link de destino indica que ainda não foi confirmado um repo novo. Os legados listados abaixo são referências separadas. Quando o destino for confirmado, manter na última coluna o link real, a branch, o estado, a versão integrada ou «nenhuma» e o link para STATUS.md. Detalhes de implementação ficam no jogo.
+11 jogos no OS v22: todos os jogos integrados exceto Wordle suportam salas online; teste entre dispositivos reais pendente. Quiz retirado. Uma linha sem link de destino indica que ainda não foi confirmado um repo novo. Os legados listados abaixo são referências separadas. Quando o destino for confirmado, manter na última coluna o link real, a branch, o estado, a versão integrada ou «nenhuma» e o link para STATUS.md. Detalhes de implementação ficam no jogo.
 
 Os nomes previstos para novos repositórios de jogos usam o prefixo `buedaedgy-`. Não marcar nenhum como pronto enquanto não existir teste/verificação. Confirmar regras, arte e modos antes do desenvolvimento de cada jogo.
 
@@ -54,3 +54,4 @@ Estimativa para os modos do catálogo, considerando regras, conteúdo, sincroniz
 | 19–21 | Muito alta | Bilhar, EDGY Prison, EDGY Underground |
 
 Wordle permite validar o ciclo de jogo a solo. Impostor é o primeiro candidato para testar salas, convites e informação privada entre jogadores.
+

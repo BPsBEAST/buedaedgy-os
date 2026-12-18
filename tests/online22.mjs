@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+globalThis.Deno={env:{get:()=>''},serve:()=>{}};
+const {process}=await import('../supabase/functions/be-online-games/index.js');
+function room(slug,n){let roster=Array.from({length:n},(_,i)=>({id:'p'+i,name:'P'+i})),state=null,version=0,previousRoster=null;
+ async function db(x){if(x.expected===undefined)return {code:'123456789A',owner:'p0',roster,version,state,previousRoster};assert.equal(x.expected,version);state=structuredClone(x.next_state);previousRoster=roster;return {version:++version}}
+ return {async act(i,op,p={},now=10000){let d=await process('p'+i,slug,op,p,db,now);assert(!d.error,JSON.stringify(d));return d},state:()=>state}
+}
+let d=room('checkers',2);await d.act(0,'state');let v=await d.act(0,'start');assert.equal(v.phase,'play');await d.act(0,'move',{from:40,to:33});assert.equal((await d.act(1,'state')).state.turn,-1);
+let c=room('codigo-secreto',4);await c.act(0,'state');await c.act(1,'role',{team:'blue',master:true});await c.act(2,'role',{team:'red',master:false});await c.act(3,'role',{team:'blue',master:false});await c.act(0,'start');assert((await c.act(2,'state')).game.cards.every(x=>x.color===null));
+let h=room('chess',2);v=await h.act(0,'state');v=await h.act(0,'start',{revision:v.revision});v=await h.act(0,'move',{revision:v.revision,from:52,to:36});assert.equal(v.state.turn,'b');
+let k=room('sketch',2);v=await k.act(0,'state');v=await k.act(0,'start',{revision:v.revision});let drawer=v.drawerId==='p0'?0:1;let other=1-drawer;let dv=await k.act(drawer,'state');await k.act(drawer,'choose',{word:dv.choices[0],revision:dv.revision});assert.equal((await k.act(other,'state')).word,null);
+let b=room('barricade',2);v=await b.act(0,'state');v=await b.act(0,'start');await b.act(0,'action',{action:'move',payload:{to:13},revision:v.revision});assert.equal(b.state().state.turn,1);
+let u=room('vira',2);v=await u.act(0,'state');v=await u.act(0,'start');assert(!('deck' in v.state));assert(!('hands' in v.state));assert.equal(v.state.hand.length,7);v=await u.act(0,'action',{action:'draw',payload:{},revision:v.revision});assert.equal(v.state.hand.length,8);
+let s=room('sueca',4);v=await s.act(0,'state');await s.act(0,'start');let now=10000;while(s.state().state.phase!=='end'){let t=s.state().state;if(t.phase==='collect'){now+=1500;await s.act(0,'state',{},now)}else{v=await s.act(t.turn,'state',{},now);assert(v.state.hands.filter((_,i)=>i!==t.turn).flat().every(x=>x===null));await s.act(t.turn,'action',{action:'play',payload:{id:v.state.legal[0]},revision:v.revision},now)}}assert.equal(s.state().state.scores.reduce((a,b)=>a+b),120);
+let z=room('stop',2);v=await z.act(0,'state');v=await z.act(0,'start');v=await z.act(0,'action',{action:'submit',payload:{answers:Array(6).fill(v.state.letter+'a')},revision:v.revision});assert.equal((await z.act(1,'state')).state.answers,null);v=await z.act(1,'state');v=await z.act(1,'action',{action:'submit',payload:{answers:Array(6).fill(v.state.letter+'a')},revision:v.revision});v=await z.act(0,'action',{action:'score',payload:{valid:[Array(6).fill(true),Array(6).fill(true)]},revision:v.revision});assert.deepEqual(v.state.scores,[30,30]);
+console.log('8 engines validated');

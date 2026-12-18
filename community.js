@@ -1039,14 +1039,14 @@ const releases=Object.freeze([
  {gameId:'daily-word',title:'Wordle',version:'1.0.0',approved:true,status:'final',detail:'Palavras · A solo'},
  {gameId:'impostor',title:'Impostor',version:'1.0.0',approved:true,status:'final',rooms:true,detail:'Dedução · 3–12 jogadores'},
  {gameId:'cartas-contra-tugas',title:'Cartas Contra Tugas',version:'1.0.1',approved:true,status:'final',rooms:true,detail:'Cartas · 3–10 jogadores'},
- {gameId:'checkers',title:'Damas',version:'1.0.0',approved:true,status:'final',detail:'Tabuleiro · Local'},
- {gameId:'codigo-secreto',title:'Código Secreto',version:'1.0.0',approved:true,status:'final',detail:'Palavras · Local'},
- {gameId:'stop',title:'Stop',version:'1.0.0',approved:true,status:'final',detail:'Palavras · Local'},
- {gameId:'barricade',title:'Barricade',version:'1.0.0',approved:true,status:'final',detail:'Estratégia · Local'},
- {gameId:'vira',title:'UNO',version:'1.0.0',approved:true,status:'final',detail:'Cartas · Local'},
- {gameId:'sueca',title:'Sueca',version:'1.0.0',approved:true,status:'final',detail:'Cartas · Local'},
- {gameId:'chess',title:'Xadrez',version:'1.0.0',approved:true,status:'final',detail:'Tabuleiro · Local'},
- {gameId:'sketch',title:'Sketch',version:'1.0.0',approved:true,status:'final',detail:'Desenho · Local'}
+ {gameId:'checkers',title:'Damas',version:'1.0.1',approved:true,status:'final',rooms:true,detail:'Tabuleiro · Local / online'},
+ {gameId:'codigo-secreto',title:'Código Secreto',version:'1.0.1',approved:true,status:'final',rooms:true,detail:'Palavras · Local / online'},
+ {gameId:'stop',title:'Stop',version:'1.0.1',approved:true,status:'final',rooms:true,detail:'Palavras · Local / online'},
+ {gameId:'barricade',title:'Barricade',version:'1.0.1',approved:true,status:'final',rooms:true,detail:'Estratégia · Local / online'},
+ {gameId:'vira',title:'UNO',version:'1.0.1',approved:true,status:'final',rooms:true,detail:'Cartas · Local / online'},
+ {gameId:'sueca',title:'Sueca',version:'1.0.1',approved:true,status:'final',rooms:true,detail:'Cartas · Local / online'},
+ {gameId:'chess',title:'Xadrez',version:'1.0.1',approved:true,status:'final',rooms:true,detail:'Tabuleiro · Local / online'},
+ {gameId:'sketch',title:'Sketch',version:'1.0.1',approved:true,status:'final',rooms:true,detail:'Desenho · Local / online'}
 ]);
 function mountLibrary(entries){
  const library=find('#biblioteca');
@@ -1124,7 +1124,32 @@ function launchRoute(){
  }
  startPresence();
 }
+async function onlineGame(slug,action,extra={}){
+ if(!member?.self)throw Error('Entra na tua conta para jogar online.');
+ if(action==='leave'){await rpc('be_party',{action:'leave'});return {left:true}}
+ if(action==='create'||action==='join'){
+  const d=await rpc('be_party',{action,data:{pin:extra.code}});
+  if(d.error)throw Error(d.error==='occupied'?'Já estás noutra sala. Sai primeiro pela Biblioteca.':d.error==='slow'?'Aguarda dois segundos.':'Sala indisponível.');
+  if(d.room?.owner){const selected=await rpc('be_party',{action:'game',data:{game:slug}});if(selected.error)throw Error('Sala indisponível.');}
+  else if(d.room?.game!==slug){if(action==='join')await rpc('be_party',{action:'leave'});throw Error('O código pertence a outro jogo.');}
+  action='state';extra={};
+ }
+ const identity=session?.email;
+ const call=()=>{if(!session||session.email!==identity)throw Error('Sessão alterada');return post('/functions/v1/be-online-games',{game:slug,op:action,payload:extra},session.token)};
+ let state;try{state=await call()}catch(e){if(e.status!==401)throw e;await renew();state=await call()}
+ if(state?.error)throw Object.assign(Error(state.message||'Sala indisponível.'),{roomMissing:state.error==='room'});
+ return state;
+}
 window.buedaedgy=Object.freeze({
+ damasRoom:(action,extra)=>onlineGame('checkers',action,extra),
+ codigoRoom:(action,extra)=>onlineGame('codigo-secreto',action,extra),
+ stopRoom:(action,extra)=>onlineGame('stop',action,extra),
+ barricadeRoom:(action,extra)=>onlineGame('barricade',action,extra),
+ unoRoom:(action,extra)=>onlineGame('vira',action,extra),
+ suecaRoom:(action,extra)=>onlineGame('sueca',action,extra),
+ chessRoom:(action,extra)=>onlineGame('chess',action,extra),
+ sketchRoom:(action,extra)=>onlineGame('sketch',action,extra),
+
  profile:accountState,
  account:()=>openPrefs(member?'profile':'account'),
  back:()=>location.replace(location.origin+location.pathname+'#biblioteca'),
@@ -1192,3 +1217,4 @@ function resizeCards(){
 for(const button of document.querySelectorAll('#menu,#toggle'))button.addEventListener('click',resizeCards);
 reducedSystem.addEventListener('change',stopPanelEffects);
 window.addEventListener('hashchange',stopPanelEffects);
+

@@ -1,10 +1,10 @@
 # buedaedgy. · Retomar em 1 minuto
-18/12/2026 · PWA v21 · main · 11 jogos integrados com aprovação do Pinto. Consultar [GAMES.md](GAMES.md) e o estado local antes de continuar.
+18/12/2026 · PWA v22 · main · 11 jogos integrados com aprovação do Pinto. Consultar [GAMES.md](GAMES.md) e o estado local antes de continuar.
 
 - [Wordle](https://github.com/BPsBEAST/buedaedgy-wordle/blob/main/STATUS.md) · Diário e livre. Progresso local separado por conta, histórico do diário autenticado.
 - [Impostor](https://github.com/BPsBEAST/buedaedgy-imposter/blob/main/STATUS.md) · Local para 3–12 e online com conta, sala do OS, votação privada e resultados no servidor. Ver [integração v19](GAME_CONTRACT.md#pwa-v19).
 - [Cartas Contra Tugas](https://github.com/BPsBEAST/buedaedgy-cartascontratugas) · local e online, 3–10, quatro packs opcionais. Histórico de partidas online. Quiz excluído do plano; versão 1.0.1 corrige checkboxes e seleção dos packs.
-- Damas, Código Secreto, Stop, Barricade, UNO, Sueca, Xadrez e Sketch: versão local integrada, conta comum; online desativado até existir backend validado. Próximo: validar multiplayer destes módulos ou continuar Batalha Naval.
+- Damas, Código Secreto, Stop, Barricade, UNO, Sueca, Xadrez e Sketch: modo local e online integrado, conta comum, salas privadas e motor de confiança Edge; testes SQL e Node passaram, validar em dispositivos reais. Próximo: Batalha Naval.
 - Manter o menu vazio e integrar no OS apenas versões finais aprovadas.
 
 ## Onde trabalhar
@@ -28,3 +28,4 @@ Consultar [design](DESIGN_SYSTEM.md), [movimento](MOTION_SYSTEM.md), [desempenho
 
 ## Referência visual obrigatória para novos jogos
 Antes de implementar UI de qualquer jogo, ler [Padrão visual dos jogos](GAME_UI_STANDARD.md) e consultar o Wordle e CSS real do OS. O Pinto aprovou a integração dos dois jogos.
+

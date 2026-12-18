@@ -22,7 +22,7 @@ with sync_playwright() as pw:
    p.locator('[data-release="'+game+'"]').click()
    f=p.frame_locator('#gameFrame')
    c=f.locator('button.choice');c.first.wait_for()
-   assert c.last.is_disabled(),game
+   assert c.last.is_enabled(),game
    f.locator('#accountPreview').click();p.locator('#settings[open]').wait_for();p.locator('#cancel').click()
    c.first.click()
    if game in ('checkers','chess'):f.locator('button.choice').first.click()
@@ -39,3 +39,4 @@ with sync_playwright() as pw:
   checkbox.uncheck();assert not checkbox.is_checked()
   p.close()
  b.close()
+
