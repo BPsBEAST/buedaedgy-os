@@ -1,6 +1,6 @@
 const prefix='buedaedgy-'+self.registration.scope+'-';
-const cacheName=prefix+'18';
-const assets=['./','./index.html','./os.css?v=20261217-10','./community.js?v=14','./controller.webp','./fonts/space-grotesk-latin-wght-normal.woff2','./app.webmanifest','./icon-192.png','./icon-512.png','./favicon.ico','./apple-touch-icon.png','./maskable.png'].map(path=>new URL(path,self.registration.scope).href);
+const cacheName=prefix+'19';
+const assets=['./game-session.js','./modules/daily-word/1.0.0/index.html','./modules/daily-word/1.0.0/game.js','./modules/daily-word/1.0.0/style.css','./modules/daily-word/1.0.0/motion.js','./modules/impostor/1.0.0/index.html','./modules/impostor/1.0.0/game.js','./modules/impostor/1.0.0/style.css','./modules/impostor/1.0.0/motion.js','./modules/impostor/1.0.0/ui.js','./modules/impostor/1.0.0/online.js','./','./index.html','./os.css?v=20261218-01','./community.js?v=15','./controller.webp','./fonts/space-grotesk-latin-wght-normal.woff2','./app.webmanifest','./icon-192.png','./icon-512.png','./favicon.ico','./apple-touch-icon.png','./maskable.png'].map(path=>new URL(path,self.registration.scope).href);
 self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(assets))));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
  for(const key of await caches.keys())if(key.startsWith(prefix)&&key!==cacheName)await caches.delete(key);

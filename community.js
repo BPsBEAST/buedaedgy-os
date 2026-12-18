@@ -2,6 +2,7 @@
 const base='https://okzpfhjdckmoawmwmydu.supabase.co';
 const publicKey='sb_publishable_hF29Hv9P7Snfj2utKL-XjA_PvE0oK5a';
 const message=text=>find('#feedback').textContent=text;
+let frame=null,activeGame='',frameUser=null;
 let session=null, member=null, busy=false;
 const key='be.session';
 let persistent=false, recovery=null;
@@ -28,7 +29,12 @@ window.addEventListener('storage',e=>{
  if(current?.email!==session?.email){location.reload();return}
  session=current;
 });
-async function renew(){
+let renewing=null;
+function renew(){
+ if(!renewing)renewing=rotateSession().finally(()=>{renewing=null});
+ return renewing;
+}
+async function rotateSession(){
  const original=session;
  const rotate=async()=>{
   if(persistent){
@@ -38,9 +44,9 @@ async function renew(){
   }
   try{
    const fresh=await post('/auth/v1/token?grant_type=refresh_token',{refresh_token:original.refresh});
-   if(persistent&&stored('localStorage')?.refresh!==original.refresh)return;
+   if(session!==original||persistent&&stored('localStorage')?.refresh!==original.refresh)return;
    remember(fresh);
-  }catch(e){if([400,401].includes(e.status)){remember(null);member=null;render()}throw e}
+  }catch(e){if(session===original&&[400,401].includes(e.status)){remember(null);member=null;render()}throw e}
  };
  if(persistent&&navigator.locks)return navigator.locks.request('buedaedgy.refresh',rotate);
  return rotate();
@@ -167,7 +173,7 @@ function render(){
  badge('À tua maneira','Guarda o teu perfil · 25 XP',member?.badges[0]);
  badge('Em boa companhia','Faz a primeira amizade · 50 XP',member?.badges[1]);
  for(const title of member?.games||[])badge(title,'Desbloqueada',true);
- filterBadges();drawActivity();
+ filterBadges();drawActivity();refreshGame();
 }
 const normalizeName=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 function searchFriends(){
@@ -250,7 +256,7 @@ find('#profile form').onsubmit=e=>{
    if(find('#cover').value!==(member.cover||'sapphire'))await rpc('be_party',{action:'cover',data:{value:find('#cover').value}});
    try{await savePhoto()}catch{return message('Não foi possível guardar a foto. Verifica a ligação e tenta novamente.')}
    await sync('save',{name,icon:find('#profile form').elements.icon.value,invites:find('#invites').checked,shareStats:find('#shareStats').checked,online:find('#shareOnline').checked});
-  }else{save('name',name);apply(name,find('#reduce').checked)}
+  }else{save('name',name);apply(name,find('#reduce').checked);refreshGame()}
   prefs.close();
   if(!find('#toast').classList.contains('visible'))notify('Preferências guardadas');
  });
@@ -443,7 +449,8 @@ function startPresence(){
   try{
    connect();
    if(!people.length)return;
-   if(member.online)await privateRequest('/rest/v1/rpc/be_pulse',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+   if(member.online&&activeGame)await rpc('be_playing',{game_id:activeGame});
+   else if(member.online)await privateRequest('/rest/v1/rpc/be_pulse',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
    if(stopped)return;
    const response=await privateRequest('/rest/v1/be_presence?select=member_id,active_until,playing');
    const records=await response.json();
@@ -728,7 +735,11 @@ function makeButton(label,action){
  button.type='button';button.onclick=action;return button;
 }
 async function rpc(name,args){
- const call=()=>post('/rest/v1/rpc/'+name,args,session.token);
+ const identity=session?.email;
+ const call=()=>{
+  if(!session||session.email!==identity)throw Error('Sessão alterada');
+  return post('/rest/v1/rpc/'+name,args,session.token);
+ };
  try{return await call()}catch(e){if(e.status!==401)throw e;await renew();return call()}
 }
 function quickSearch(){
@@ -736,7 +747,7 @@ function quickSearch(){
  const box=find('#matchesQuick');box.replaceChildren();
  let hits=0;
  for(const link of document.querySelectorAll('[data-release]')){
-  link.hidden=!normalizeName(link.firstChild.textContent).includes(term);if(!link.hidden)hits++;
+  link.hidden=!normalizeName(link.querySelector("strong").textContent).includes(term);if(!link.hidden)hits++;
  }
  find('#noGames').hidden=!!term||!!find('[data-release]');
  if(!term)return;
@@ -793,7 +804,7 @@ function drawActivity(){
  });
  leaders.append(element('p','Só aparecem amigos que partilham estatísticas.'));
  if(waitingInbox){waitingInbox=false;find('#bell').click()}
- if(member.self&&!party.open)partyCall();
+ if(member.self&&!party.open&&!frame)partyCall();
 }
 find('#cover').onchange=e=>find('#identityCard').dataset.cover=e.target.value;
 function paintParty(data){
@@ -826,7 +837,7 @@ function paintParty(data){
   const link=[...document.querySelectorAll('[data-release]')].find(l=>l.dataset.release===g.slug);
   if(!link||!releases.some(item=>item.gameId===g.slug&&item.rooms))continue;
   if(g.slug===r.game){
-   const play=element('a','Jogar · '+g.title);play.href=link.href;play.className='action';games.append(play);
+   const play=element('a','Jogar · '+g.title);play.href='#biblioteca/'+g.slug+'/sala';play.className='action';games.append(play);
   }else if(r.owner)games.append(makeButton(g.title,()=>partyCall('game',{game:g.slug})));
  }
  if(!games.childElementCount)games.append(element('p',r.owner?'Ainda não há jogos de sala disponíveis.':'À espera que o anfitrião escolha um jogo.'));
@@ -1021,7 +1032,10 @@ document.addEventListener('click',event=>{
 },true);
 
 // Only approved, versioned local builds belong in this list.
-const releases=Object.freeze([]);
+const releases=Object.freeze([
+ {gameId:'daily-word',title:'Wordle',version:'1.0.0',approved:true,status:'final',detail:'Palavras · A solo'},
+ {gameId:'impostor',title:'Impostor',version:'1.0.0',approved:true,status:'final',rooms:true,detail:'Dedução · 3–12 jogadores'}
+]);
 function mountLibrary(entries){
  const library=find('#biblioteca');
  const seen=new Set();
@@ -1040,11 +1054,92 @@ function mountLibrary(entries){
   link.className='empty';
   link.href='./modules/'+item.gameId+'/'+item.version+'/index.html';
   link.append(element('strong',item.title),element('span','Jogar ↗'));
+  if(releases.includes(item)){
+   link.href='#biblioteca/'+item.gameId;
+   const title=link.firstChild;title.append(element('small',item.detail));
+   const mark=element('span',item.rooms?'?':'W');mark.className='gameMark';mark.setAttribute('aria-hidden','true');
+   link.insertBefore(mark,title);link.lastChild.textContent='Jogar';
+   const arrow=document.createElementNS('http://www.w3.org/2000/svg','svg');
+   arrow.setAttribute('viewBox','0 0 20 20');arrow.setAttribute('aria-hidden','true');
+   const path=document.createElementNS(arrow.namespaceURI,'path');path.setAttribute('d','M5 15 15 5M5 5h10v10');
+   arrow.append(path);link.lastChild.append(arrow);
+  }
   find('#catalog').append(link);
  }
  quickSearch();
 }
 mountLibrary(releases);
+
+// A single account modal and refresh lock for the hub and both games.
+
+const gamePath=id=>'./modules/'+id+'/1.0.0/index.html';
+function accountState(){
+ return {id:member?.self||'',name:member?.name||read('name')||'Convidado',reduced:!motionAllowed()};
+}
+function refreshGame(){
+ if(!frame)return;
+ if(frameUser!==accountState().id){
+  frameUser=accountState().id;
+  frame.contentWindow.location.replace(new URL(gamePath(activeGame),location.href).href);
+ }else frame.contentWindow?.dispatchEvent(new Event('profilechange'));
+}
+function launchRoute(){
+ const item=releases.find(x=>location.hash==='#biblioteca/'+x.gameId||x.rooms&&location.hash==='#biblioteca/'+x.gameId+'/sala');
+ find('#gameBoot')?.remove();
+ if(frame){
+  frame.remove();frame=null;activeGame='';
+  document.body.classList.remove('inGame');
+  for(const node of document.querySelectorAll('body>header,.layout'))node.inert=false;
+  startPresence();
+  if(member&&!busy)queueUpdate();
+ }
+ if(!item)return;
+ if(party.open)party.close();
+ activeGame=item.gameId;
+ frameUser=accountState().id;
+ frame=document.createElement('iframe');
+ frame.id='gameFrame';frame.title=item.title;frame.src=gamePath(activeGame);
+ document.title=item.title+' · buedaedgy.';
+ document.body.classList.add('inGame');
+ for(const node of document.querySelectorAll('body>header,.layout'))node.inert=true;
+ document.body.append(frame);
+ if(motionAllowed()){
+  const boot=element('div','');boot.id='gameBoot';boot.setAttribute('aria-hidden','true');
+  const label=element('strong','buedaedgy');label.append(element('span','.'));
+  boot.append(label,element('small','ORIGINALS'));
+  document.body.append(boot);
+  setTimeout(()=>boot.remove(),730);
+ }
+ startPresence();
+}
+window.buedaedgy=Object.freeze({
+ profile:accountState,
+ account:()=>openPrefs(member?'profile':'account'),
+ back:()=>location.replace(location.origin+location.pathname+'#biblioteca'),
+ get online(){return location.hash.endsWith('/sala')},
+ async daily(day,words){
+  if(!member?.self)return;
+  try{
+   if(!await rpc('be_daily',{played_on:day,guesses:words}))throw Error();
+  }catch{notify('Resultado guardado apenas neste dispositivo.')}
+ },
+ async room(action,extra={}){
+  if(!member?.self)throw Error('Entra na tua conta para jogar online.');
+  if(action==='leave'){await rpc('be_party',{action:'leave'});return {left:true}}
+  if(action==='join'||action==='create'){
+   const data=await rpc('be_party',{action,data:{pin:extra.code}});
+   if(data.error)throw Error(data.error==='occupied'?'Já estás noutra sala. Volta à Biblioteca para sair.':data.error==='slow'?'Aguarda dois segundos.':'Sala indisponível.');
+   if(data.room.owner)await rpc('be_party',{action:'game',data:{game:'impostor'}});
+   action='state';
+  }
+  const state=await rpc('be_impostor',{op:action,target_id:extra.target||null});
+  if(state.error)throw Object.assign(Error(state.error==='names'?'Escolham nomes diferentes no perfil.':state.error==='room'?'Sala encerrada ou indisponível.':'A ronda mudou. Tenta novamente.'),{roomMissing:state.error==='room'});
+  return state;
+ }
+});
+window.addEventListener('hashchange',launchRoute);
+launchRoute();
+
 
 // Animate the card surfaces separately from the layout so text never stretches.
 const panelEffects=new Set();

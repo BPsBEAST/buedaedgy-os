@@ -9,13 +9,13 @@ Usar os nomes escolhidos pelo Pinto. Os identificadores técnicos mantêm-se est
 | Xadrez | chess | 1v1, local/online | planeado |
 | Damas | checkers | 1v1, local/online | planeado |
 | Poker | poker | mesas online, fichas virtuais sem dinheiro real | planeado |
-| Wordle | daily-word | puzzle de palavras, solo | [buedaedgy-wordle](https://github.com/BPsBEAST/buedaedgy-wordle), main, v0.2.0 em desenvolvimento; motor c1f3d55; integrada: nenhuma; [STATUS.md](https://github.com/BPsBEAST/buedaedgy-wordle/blob/main/STATUS.md); próximo: validação UI e dicionário |
+| Wordle | daily-word | diário e livre | [Origem 66139aa](https://github.com/BPsBEAST/buedaedgy-wordle/blob/main/STATUS.md) · main · integrado 1.0.0 · confirmar diário em equipamento real |
 | Contexto | semantica | proximidade semântica, solo | planeado |
 | Barricade | barricade | tabuleiro competitivo | regras a definir |
 | Crossy Road | crossing | arcade de travessia, solo | planeado |
 | Jetpack Joyride | boost | arcade de voo/obstáculos, solo | planeado |
 | Sueca | sueca | 4 jogadores em duplas | planeado |
-| Impostor | impostor | party de dedução por palavras, local/online | [buedaedgy-imposter](https://github.com/BPsBEAST/buedaedgy-imposter) · main · v0.2.0 local e online implementados; motor/HTTP testados em três sessões; browser e login pendentes; não integrado · revisão eed3cab · [STATUS](https://github.com/BPsBEAST/buedaedgy-imposter/blob/main/STATUS.md) |
+| Impostor | impostor | local e online, 3–12 | [Origem 4be28d1](https://github.com/BPsBEAST/buedaedgy-imposter/blob/main/STATUS.md) · main · integrado 1.0.0 · confirmar sala entre dispositivos reais |
 | UNO | vira | descarte de cartas com regras e design próprios | planeado |
 | Sketch | sketch | desenhar/adivinhar, online | planeado |
 | Stop | stop | categorias e palavras, local/online | planeado |
@@ -26,7 +26,7 @@ Usar os nomes escolhidos pelo Pinto. Os identificadores técnicos mantêm-se est
 | Exploding Kittens | exploding-kittens | cartas, 2–5 jogadores | planeado |
 | Código Secreto | codigo-secreto | palavras e pistas por equipas | planeado |
 
-Nenhum jogo integrado. Uma linha sem link de destino indica que ainda não foi confirmado um repo novo. Os legados listados abaixo são referências separadas. Quando o destino for confirmado, manter na última coluna o link real, a branch, o estado, a versão integrada ou «nenhuma» e o link para STATUS.md. Detalhes de implementação ficam no jogo.
+Wordle e Impostor integrados no OS v19. Uma linha sem link de destino indica que ainda não foi confirmado um repo novo. Os legados listados abaixo são referências separadas. Quando o destino for confirmado, manter na última coluna o link real, a branch, o estado, a versão integrada ou «nenhuma» e o link para STATUS.md. Detalhes de implementação ficam no jogo.
 
 Os nomes previstos para novos repositórios de jogos usam o prefixo `buedaedgy-`. Não marcar nenhum como pronto enquanto não existir teste/verificação. Confirmar regras, arte e modos antes do desenvolvimento de cada jogo.
 

@@ -1,24 +1,21 @@
-// Include only in a final module served at modules/<slug>/<version>/index.html.
+// Trusted same-origin modules. Account controls stay in the OS.
 (()=>{
- const slug=location.pathname.match(/\/modules\/([a-z0-9-]+)\/[^/]+\//)?.[1];
- if(!slug)return;
- const endpoint='https://okzpfhjdckmoawmwmydu.supabase.co/rest/v1/rpc/';
- const apiKey='sb_publishable_hF29Hv9P7Snfj2utKL-XjA_PvE0oK5a';
- const session=()=>JSON.parse(sessionStorage.getItem('be.session')||localStorage.getItem('be.session')||'null');
- const identity=session()?.email;
- async function call(command,body){
-  const current=session();
-  if(!current?.token||current.email!==identity)return null;
-  const response=await fetch(endpoint+command,{method:'POST',headers:{apikey:apiKey,Authorization:'Bearer '+current.token,'Content-Type':'application/json'},body:JSON.stringify(body),redirect:'error',cache:'no-store'});
-  if(!response.ok)throw Error('Sessão indisponível');
-  return response.json().catch(()=>null);
+ const slug=location.pathname.split('/modules/').pop().split('/')[0];
+ if(parent===window){location.replace('../../../#biblioteca/'+slug);return}
+ const os=parent.buedaedgy;
+ if(!os)return;
+ window.buedaedgy=os;
+ const account=document.querySelector('#accountPreview');
+ function update(){
+  const profile=os.profile();
+  account.querySelector('span').textContent=profile.name;
+  account.setAttribute('aria-label','Conta · '+profile.name);
+  document.documentElement.classList.toggle('lowMotion',profile.reduced);
  }
- async function pulse(){
-  if(!document.hidden)await call('be_playing',{game_id:slug}).catch(()=>{});
+ update();window.addEventListener('profilechange',update);
+ account.onclick=os.account;
+ for(const link of document.querySelectorAll('a[href="../../../#biblioteca"]')){
+  link.onclick=e=>{e.preventDefault();os.back()};
  }
- window.buedaedgyRoom=async()=>{
-  const data=await call('be_party',{action:'read',data:{}});
-  return data?.room?.game===slug?data.room:null;
- };
- pulse();setInterval(pulse,40000);document.addEventListener('visibilitychange',pulse);
+ if(slug==='impostor'&&os.online)document.querySelector('.choice:last-child')?.click();
 })();
